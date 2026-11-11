@@ -283,6 +283,9 @@ def test_start_subprocess_loads_docker_run_kwargs_from_config(monkeypatch, tmp_p
         "/addition": {"bind": "/work"},
     }
 
+    app.start_subprocess(["echo", "hello", ">", "output.txt"])
+    assert captured["command"] == ["bash", "-lc", "echo hello > output.txt"]
+
 
 @pytest.mark.parametrize("mpi", [False, True])
 def test_start_subprocess_can_run_on_host_with_docker_config(monkeypatch, mpi):

@@ -19,6 +19,7 @@ import subprocess
 import warnings
 from pathlib import Path
 import docker
+import oslex
 from docker.models.containers import Container
 import yaml
 from myna.core.app._argument_registrar import _ArgumentRegistrar
@@ -401,8 +402,10 @@ class MynaApp:
 
     def run_subprocess(self, cmd_args, check=True, timeout=30):
         """Run a command through the configured local or Docker environment."""
+        cmd_args = [str(arg) for arg in cmd_args]
         process = self.start_subprocess(
-            [str(arg) for arg in cmd_args],
+            cmd_args,
+            literal_args=True,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
@@ -596,28 +599,41 @@ class MynaApp:
             print(f"Warning: NOT overwriting existing case in: {case_dir}")
 
     def start_subprocess(
-        self, cmd_args, *, use_docker=True, **kwargs
+        self, cmd_args, *, use_docker=True, literal_args=False, **kwargs
     ) -> subprocess.Popen | Container:
         """Start a subprocess using the configured launcher.
 
         Set use_docker=False to run a host command even when a Docker image is
-        configured for the stage. Keyword arguments go to the selected launcher.
+        configured for the stage. If literal_args is true, quote arguments when
+        invoking a shell. Otherwise, shell operators in cmd_args retain their
+        existing meaning. Keyword arguments go to the selected launcher.
         """
         if use_docker and self.args.docker_image is not None:
-            return self.start_docker_subprocess(cmd_args, **kwargs)
-        return self.start_local_subprocess(cmd_args, **kwargs)
+            return self.start_docker_subprocess(
+                cmd_args, literal_args=literal_args, **kwargs
+            )
+        return self.start_local_subprocess(cmd_args, literal_args=literal_args, **kwargs)
 
-    def start_local_subprocess(self, cmd_args, **kwargs) -> subprocess.Popen:
+    def start_local_subprocess(
+        self, cmd_args, *, literal_args=False, **kwargs
+    ) -> subprocess.Popen:
         """Start a host subprocess, applying the configured environment if present."""
         if self.args.env is not None:
-            cmd_args = [f". {self.args.env} && " + " ".join(cmd_args)]
+            shell_args = (
+                [oslex.quote(str(arg)) for arg in cmd_args]
+                if literal_args
+                else cmd_args
+            )
+            cmd_args = [f". {oslex.quote(self.args.env)} && " + " ".join(shell_args)]
             process = subprocess.Popen(cmd_args, shell=True, **kwargs)
         else:
             process = subprocess.Popen(cmd_args, **kwargs)
         print(f"myna subprocess (PID {process.pid}): {cmd_args}")
         return process
 
-    def start_docker_subprocess(self, cmd_args, **kwargs) -> Container:
+    def start_docker_subprocess(
+        self, cmd_args, *, literal_args=False, **kwargs
+    ) -> Container:
         """Start a container using the stage's Docker image and configuration."""
         if self.args.docker_image is None:
             raise ValueError("A Docker image is required to start a Docker subprocess.")
@@ -625,9 +641,12 @@ class MynaApp:
         # Launch using Docker through the image's default entrypoint.  Execute the
         # command in bash so application-provided shell syntax (for example,
         # redirection) and the optional environment setup file continue to work.
-        cmd_arg_str = " ".join(cmd_args)
+        shell_args = (
+            [oslex.quote_sh(str(arg)) for arg in cmd_args] if literal_args else cmd_args
+        )
+        cmd_arg_str = " ".join(shell_args)
         if self.args.env is not None:
-            cmd_arg_str = f". {self.args.env} && " + cmd_arg_str
+            cmd_arg_str = f". {oslex.quote_sh(self.args.env)} && " + cmd_arg_str
         cmd_args_docker = ["bash", "-lc", cmd_arg_str]
         # Match the user who started Myna so files written through bind mounts remain
         # writable on the host. A docker config can intentionally select another
