@@ -165,8 +165,8 @@ flowchart TD
 ```
 
 The command dispatch starts in `myna.core.workflow.all.main`. For `config`, Myna loads
-the input file, resolves the database adapter with `return_datatype_class`, extracts
-component metadata requirements, creates case directories, writes per-case
+the input file, resolves the database adapter with `return_datatype_class`, validates
+adjacent component file contracts, extracts component metadata requirements, creates case directories, writes per-case
 `myna_data.yaml`, records expected output paths, and writes the configured input. For
 `run`, Myna reloads the input before each step, applies step settings to a component,
 and calls available app-stage modules in-process through `Component.run_component`.
