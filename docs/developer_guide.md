@@ -229,6 +229,16 @@ a custom template directory, prefer targeted updates to the copied files for the
 parameters that the app explicitly owns rather than regenerating whole template files;
 that preserves user-provided settings that are outside the app's declared interface.
 
+### Launching local and Docker commands
+
+Use `MynaApp.start_subprocess(cmd_args, **kwargs)` to respect the stage's
+Docker configuration. For commands that must run on the host, pass
+`use_docker=False`; this also works with `start_subprocess_with_mpi_args`.
+The host launcher ignores Docker-specific settings but still applies the
+configured environment script, if any. App developers can also call
+`start_local_subprocess` or `start_docker_subprocess` directly. Pass only
+keyword arguments supported by the selected launcher.
+
 ## Versioning applications
 
 There is base `MynaApp` functionality to extract a version number from process output
