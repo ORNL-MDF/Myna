@@ -20,5 +20,10 @@ def parse_version_tuple(version):
 
 
 def version_at_least(version, minimum_version):
-    """Return whether ``version`` meets the requested minimum version."""
-    return parse_version_tuple(version) >= parse_version_tuple(minimum_version)
+    """Compare numeric version components, treating omitted trailing components as zero."""
+    current = parse_version_tuple(version)
+    minimum = parse_version_tuple(minimum_version)
+    length = max(len(current), len(minimum))
+    return current + (0,) * (length - len(current)) >= minimum + (0,) * (
+        length - len(minimum)
+    )
