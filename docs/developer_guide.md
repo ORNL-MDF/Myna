@@ -168,6 +168,9 @@ For PR CI, include the same decision in the PR body outside HTML comments:
 Architecture/docs: no update needed - extends an existing component extension point without changing architecture boundaries.
 ```
 
+Pelican scan path export metadata is scoped by part. A missing part entry or
+an empty export index is treated as a cache miss, triggering a new export.
+
 ## Developing new applications
 
 The top-level `myna.application` package loads application backends when their
