@@ -52,7 +52,7 @@ class MynaJSON(Database):
         elif metadata_type == metadata.Preheat:
             return nested_get(data, ["preheat"])  # K
 
-        elif metadata_type == metadata.PartIDMap:
+        elif metadata_type == metadata.PrintOrder:
             return nested_get(data, ["print_order"])
 
         elif metadata_type == metadata.LaserPower:
@@ -71,7 +71,8 @@ class MynaJSON(Database):
             return nested_get(data, ["stl"])
 
         elif metadata_type == metadata.PartIDMap:
-            return nested_get(data, ["part_id_map"])
+            path = nested_get(data, ["part_id_map"])
+            return self.resolve_path(path) if path is not None else None
 
     def layer_str(self, layernumber):
         """Return formatted layer number string"""
