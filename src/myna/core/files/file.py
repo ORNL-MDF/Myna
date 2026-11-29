@@ -100,7 +100,7 @@ class File:
 
             # If data is 3D, reduce to 2D if needed
             if (mode == "spatial_2d") and ("z (m)" in df.columns):
-                df = df.filter("z (m)" == df["z (m)"].max())
+                df = df.filter(pl.col("z (m)") == pl.col("z (m)").max())
 
             # Get the locator tuple
             locator = tuple(
