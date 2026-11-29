@@ -194,7 +194,8 @@ Current intended boundaries:
 - `src/myna/database/` owns database-specific metadata loading, existence checks,
   segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
-  and postprocessing needed to satisfy component file contracts.
+  and postprocessing needed to satisfy component file contracts. Mist-backed wrappers
+  share material option registration and file resolution in `application/material.py`.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default
