@@ -69,8 +69,8 @@ class CreepTimeseriesRegionDeerApp(DeerApp):
         Args:
             case_dir: directory to configure into a valid Deer case
             exodus_file: Exodus mesh file associated with the case"""
-        exodus_file = self.copy_mesh_to_case(case_dir, exodus_file)
         self.copy_template_to_case(case_dir)
+        exodus_file = self.copy_mesh_to_case(case_dir, exodus_file)
         self.generate_orientation_file(case_dir, exodus_file)
         self.update_case_loading_parameters(case_dir, exodus_file)
 
