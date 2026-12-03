@@ -8,6 +8,7 @@
 #
 """Define the requirements and behavior of the base Myna Database class."""
 
+import getpass
 import os
 from datetime import datetime
 import yaml
@@ -83,7 +84,11 @@ class Database:
         sync_dict[segment_type_key][segment_key]["synced_on"] = strf_datetime(
             datetime.now()
         )
-        sync_dict[segment_type_key][segment_key]["synced_by"] = os.getlogin()
+        try:
+            synced_by = getpass.getuser()
+        except (OSError, KeyError):
+            synced_by = ""
+        sync_dict[segment_type_key][segment_key]["synced_by"] = synced_by
         with open(sync_metadata_file, "w", encoding="utf-8") as mf:
             yaml.safe_dump(sync_dict, mf)
 
