@@ -228,6 +228,47 @@ def test_start_subprocess_loads_docker_run_kwargs_from_config(monkeypatch, tmp_p
     }
 
 
+@pytest.mark.parametrize("mpi", [False, True])
+def test_start_subprocess_can_run_on_host_with_docker_config(monkeypatch, mpi):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "test",
+            "--docker-image",
+            "example:latest",
+            "--docker-config",
+            "nonexistent.yaml",
+        ],
+    )
+    app = MynaApp()
+    calls = []
+    monkeypatch.setattr(
+        "myna.core.app.base.subprocess.Popen",
+        lambda args, **kwargs: calls.append((args, kwargs)) or SimpleNamespace(pid=42),
+    )
+
+    def fail_docker():
+        pytest.fail("Host subprocess must not initialize Docker")
+
+    monkeypatch.setattr("myna.core.app.base.docker.from_env", fail_docker)
+
+    launch = app.start_subprocess_with_mpi_args if mpi else app.start_subprocess
+    process = launch(["echo", "hello"], use_docker=False, cwd="/work")
+
+    assert process.pid == 42
+    assert calls == [(["echo", "hello"], {"cwd": "/work"})]
+    assert app.args.docker_image == "example:latest"
+
+
+def test_start_docker_subprocess_requires_image(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["test"])
+    app = MynaApp()
+
+    with pytest.raises(ValueError, match="Docker image is required"):
+        app.start_docker_subprocess(["echo", "hello"])
+
+
 def test_start_subprocess_docker_config_overrides_default_user(monkeypatch, tmp_path):
     docker_config_file = tmp_path / "docker-run.yaml"
     docker_config_file.write_text("user: '1234:5678'\n", encoding="utf-8")

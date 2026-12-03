@@ -195,6 +195,9 @@ Current intended boundaries:
   segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
   and postprocessing needed to satisfy component file contracts.
+- `MynaApp.start_subprocess` selects the local or Docker launcher; app developers can
+  opt out of Docker per call with `use_docker=False`. The two launchers are also
+  available directly as `start_local_subprocess` and `start_docker_subprocess`.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default
