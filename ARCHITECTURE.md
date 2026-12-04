@@ -192,7 +192,8 @@ Current intended boundaries:
 - `src/myna/core/metadata/` should define metadata requirements and base loading
   behavior, not hard-code one database schema.
 - `src/myna/database/` owns database-specific metadata loading, existence checks,
-  segmentation type, and output sync.
+  segmentation type, and output sync. Pelican scan path exports are cached by part;
+  parts without cached exports are initialized on demand.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
   and postprocessing needed to satisfy component file contracts.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
