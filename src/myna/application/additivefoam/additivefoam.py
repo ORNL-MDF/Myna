@@ -194,7 +194,10 @@ class AdditiveFOAM(MynaApp):
 
         # Iterate through rows to determine intersection with
         # the region's bounding box
+        # The solver includes the initial positioning dwell in its timeline.
         elapsed_time = 0.0
+        if not df.empty and df.iloc[0]["Mode"] == 1:
+            elapsed_time = float(df.iloc[0]["tParam"])
         time_bounds = [None, None]
         for index, row in df.iloc[1:].iterrows():
             # If scan path row is a scan vector (Pmod == 1)
