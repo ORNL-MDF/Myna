@@ -232,12 +232,12 @@ def config(input_file, output_file=None, show_avail=False, overwrite=False):
         for build_region in nested_get(
             settings, ["data", "build", "build_regions"], []
         ):
-            build_region_layers = nested_get(
+            build_region_segments = nested_get(
                 settings,
                 ["data", "build", "build_regions", build_region, "time_segments"],
                 [],
             )
-            layers = list(range(len(part_segments)))
+            layers = list(range(len(build_region_segments)))
             nested_set(
                 settings,
                 ["data", "build", "build_regions", build_region, "layerlist"],
