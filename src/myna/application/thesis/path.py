@@ -35,14 +35,14 @@ class Path:
         return pathIndex
 
     def getLocation(self, time):
-        # to-do: fix behavior for last time in scan path
         i = self.getIndex(time)
         if time <= self.end:
             dx = self.data.at[i, "xe"] - self.data.at[i, "xs"]
             dy = self.data.at[i, "ye"] - self.data.at[i, "ys"]
-            dt = self.data.at[i, "time"] - self.data.at[i - 1, "time"]
+            start_time = self.data.at[i - 1, "time"] if i > 0 else 0.0
+            dt = self.data.at[i, "time"] - start_time
             if dt > 0:
-                tFrac = (time - self.data.at[i - 1, "time"]) / dt
+                tFrac = (time - start_time) / dt
                 dist = [tFrac * dx, tFrac * dy]
             else:
                 dist = [0, 0]
@@ -52,8 +52,8 @@ class Path:
             ]
         else:
             laserCenter = [
-                self.data.at[self.size - 1, "xs"],
-                self.data.at[self.size - 1, "ys"],
+                self.data.at[self.size - 1, "xe"],
+                self.data.at[self.size - 1, "ye"],
             ]
         return [laserCenter, i]
 
