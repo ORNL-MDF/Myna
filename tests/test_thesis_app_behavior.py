@@ -14,6 +14,7 @@ import polars as pl
 import pytest
 
 from myna.application.thesis import (
+    adjust_parameter,
     find_named_block,
     read_parameter,
     remove_block_keyword,
@@ -1516,3 +1517,25 @@ def test_temperature_run_case_reuses_existing_results_unless_overwriting(
 
     assert result_file.endswith("thermal_3dthesis.Snapshot.3.csv")
     assert proc_list == ["ran"]
+
+
+def test_read_parameter_matches_exact_keyword_and_preserves_value(tmp_path):
+    path = tmp_path / "ParamInput.txt"
+    path.write_text(
+        "# Name old\nOtherName ignored\nName myNameOutput\nFile Name.txt\n",
+        encoding="utf-8",
+    )
+    assert read_parameter(path, "Name") == ["myNameOutput"]
+
+
+def test_adjust_parameter_preserves_unrelated_lines(tmp_path):
+    path = tmp_path / "Domain.txt"
+    path.write_text(
+        "# Res comment\nResolutionMode adaptive\nX\n{\nRes 0.01\n}\nY\n{\nRes 0.02\n}\n",
+        encoding="utf-8",
+    )
+    adjust_parameter(path, "Res", 0.03)
+    assert path.read_text(encoding="utf-8") == (
+        "# Res comment\nResolutionMode adaptive\nX\n{\n\tRes\t0.03\n}\n"
+        "Y\n{\n\tRes\t0.03\n}\n"
+    )

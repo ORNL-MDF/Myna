@@ -41,7 +41,11 @@ def load_file_lines(filepath, newline="\n"):
 
 
 def find_keyword_line_indices(file_lines, keyword, filepath):
-    kwrd_line_indices = [ind for ind, x in enumerate(file_lines) if keyword in x]
+    kwrd_line_indices = [
+        ind
+        for ind, line in enumerate(file_lines)
+        if line.split() and line.split()[0] == keyword
+    ]
 
     # Output error if keyword not found
     if len(kwrd_line_indices) < 1:
@@ -85,7 +89,7 @@ def read_parameter(filepath, keyword):
     # Extract value from line
     values = []
     for i in kwrd_line_indices:
-        values.append(" ".join(file_lines[i].split(keyword)[-1].split()))
+        values.append(" ".join(file_lines[i].split()[1:]))
 
     return values
 
