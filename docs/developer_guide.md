@@ -168,6 +168,10 @@ For PR CI, include the same decision in the PR body outside HTML comments:
 Architecture/docs: no update needed - extends an existing component extension point without changing architecture boundaries.
 ```
 
+For MynaJSON databases, `print_order` stores the ordered part identifiers,
+while `part_id_map` stores a path to the map file, resolved relative to the
+JSON database when not absolute.
+
 ## Developing new applications
 
 The top-level `myna.application` package loads application backends when their
