@@ -23,7 +23,6 @@ the `max(mesh_size_xy, spot size)` in the deposit length and width and
 `max(mesh_size_z, layer thickness)` in the deposit height.
 """
 
-import os
 import json
 import subprocess
 from pathlib import Path
@@ -31,6 +30,7 @@ from tempfile import NamedTemporaryFile
 import numpy as np
 import mistlib as mist
 from myna.application.adamantine import AdamantineApp
+from myna.application.material import register_mist_arguments, mist_material_path
 
 
 class AdamantineTemperatureApp(AdamantineApp):
@@ -84,6 +84,7 @@ class AdamantineTemperatureApp(AdamantineApp):
 
     def parse_configure_arguments(self):
         """Check for arguments relevant to the configure step and update app settings"""
+        register_mist_arguments(self)
         self.register_argument(
             "--mesh-substrate-depth",
             default=1e-3,
@@ -146,12 +147,10 @@ class AdamantineTemperatureApp(AdamantineApp):
         # Write out temporary material properties file, then
         # replace template material dict with Myna's Mist material dict.
         # Assumes that the only material is "material_0" and "n_materials" == 1
+        mist_path = mist_material_path(self.args, material)
+        if mist_path is None:
+            return input_dict
         with NamedTemporaryFile("w+b") as tmp_material_input:
-            mist_path = (
-                Path(os.environ["MYNA_INSTALL_PATH"])
-                / Path("mist_material_data")
-                / Path(f"{material}.json")
-            )
             mist_material = mist.core.MaterialInformation(mist_path)
             mist_material.write_adamantine_input(tmp_material_input.name)
             material_dict = self.boost_info_file_to_dict(tmp_material_input.name)
