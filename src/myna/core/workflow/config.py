@@ -21,6 +21,30 @@ import getpass
 from git import Repo, InvalidGitRepositoryError
 
 
+def _workflow_components(steps):
+    """Resolve components and reject incompatible adjacent file contracts."""
+    step_objects = []
+    for step in steps:
+        name, step_settings = next(iter(step.items()))
+        class_name = step_settings["class"]
+        obj = components.return_step_class(class_name)
+        obj.name = name
+        obj.component_class = class_name
+        obj.component_application = step_settings["application"]
+        if step_objects and obj.input_requirement is not None:
+            previous = step_objects[-1]
+            output = previous.output_requirement
+            if output is None or not issubclass(output, obj.input_requirement):
+                output_name = output.__name__ if output is not None else "no output"
+                raise ValueError(
+                    f"Incompatible adjacent steps: '{previous.name}' produces "
+                    f"{output_name}, but '{name}' requires "
+                    f"{obj.input_requirement.__name__}."
+                )
+        step_objects.append(obj)
+    return step_objects
+
+
 def _should_ignore_missing_layers(settings):
     """Whether configure should skip missing layer metadata when possible."""
 
@@ -192,6 +216,8 @@ def config(input_file, output_file=None, show_avail=False, overwrite=False):
                     last_path = path
         return
 
+    step_objects = _workflow_components(settings["steps"])
+
     # Get part names at build level and build region levels
     all_parts = list(settings["data"]["build"].get("parts", {}).keys())
     build_regions = nested_get(settings, ["data", "build", "build_regions"], {})
@@ -255,15 +281,10 @@ def config(input_file, output_file=None, show_avail=False, overwrite=False):
 
     # Determine which data needs to be added based on component class requirements
     step_obj_prev = None
-    for i, step in enumerate(settings["steps"]):
-        # Get the step component class name and class object
-        step_name = [x for x in step.keys()][0]
-        component_class_name = step[step_name]["class"]
+    for i, (step, step_obj) in enumerate(zip(settings["steps"], step_objects)):
+        step_name = step_obj.name
+        component_class_name = step_obj.component_class
         print(f"\n- Configuring step {step_name} ({component_class_name})")
-        step_obj = components.return_step_class(component_class_name)
-        step_obj.name = step_name
-        step_obj.component_class = component_class_name
-        step_obj.component_application = step[step_name]["application"]
 
         # Raise warning if there is an input requirement and it is the first step
         if (i == 0) and step_obj.input_requirement is not None:

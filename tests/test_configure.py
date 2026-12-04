@@ -247,3 +247,59 @@ def test_config_ignore_missing_layers_still_fails_for_region_steps(tmp_path):
 
     with pytest.raises(KeyError):
         myna.core.workflow.config.config(os.fspath(input_file))
+
+
+@pytest.mark.parametrize(
+    "producer,output_name",
+    [("temperature_part", "FileTemperature"), ("general", "no output")],
+)
+def test_config_rejects_incompatible_adjacent_components(
+    tmp_path, producer, output_name
+):
+    settings = load_input(CASES_DIR / "solidification_part_json" / "input.yaml")
+    settings["steps"] = [
+        {"producer": {"class": producer, "application": "test"}},
+        {"consumer": {"class": "cluster_solidification", "application": "test"}},
+    ]
+    input_file = tmp_path / "input.yaml"
+    output_file = tmp_path / "configured.yaml"
+    write_input(settings, input_file)
+    with pytest.raises(
+        ValueError,
+        match=(f"'producer' produces {output_name}, but 'consumer' requires FileGV"),
+    ):
+        myna.core.workflow.config.config(str(input_file), str(output_file))
+    assert not output_file.exists()
+    assert not (tmp_path / "myna_resources").exists()
+
+
+@pytest.mark.parametrize(
+    "producer,consumer",
+    [
+        ("solidification_part", "cluster_solidification"),
+        ("general", "temperature_part"),
+    ],
+)
+def test_workflow_components_accept_compatible_or_independent_steps(producer, consumer):
+    steps = [
+        {"producer": {"class": producer, "application": "test"}},
+        {"consumer": {"class": consumer, "application": "test"}},
+    ]
+    resolved = myna.core.workflow.config._workflow_components(steps)
+    assert [step.name for step in resolved] == ["producer", "consumer"]
+
+
+def test_workflow_components_allow_first_step_with_input_requirement():
+    steps = [
+        {"first": {"class": "solidification_region_reduced", "application": "test"}}
+    ]
+    assert (
+        myna.core.workflow.config._workflow_components(steps)[0].input_requirement
+        is not None
+    )
+
+
+@pytest.mark.parametrize("example_path", sorted(CASES_DIR.glob("*/input.yaml")))
+def test_example_workflow_component_contracts(example_path):
+    settings = load_input(example_path)
+    myna.core.workflow.config._workflow_components(settings["steps"])
