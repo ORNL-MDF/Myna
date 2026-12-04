@@ -83,3 +83,32 @@ def test_temporal_sync_uses_time_locator(tmp_path):
     ]
     assert value_names == ["x", "y", "t"]
     assert value_units == ["m", "m", "k"]
+
+
+def test_spatial_2d_sync_selects_highest_z_plane(tmp_path):
+    output = tmp_path / "temperature.csv"
+    pl.DataFrame(
+        {
+            "x (m)": [1.0, 2.0, 3.0, 4.0],
+            "y (m)": [10.0, 20.0, 30.0, 40.0],
+            "Z (m)": [-1.0, 2.0, 1.0, 2.0],
+            "T (K)": [300.0, 400.0, 500.0, 600.0],
+        }
+    ).write_csv(output)
+    locator, values, names, units = FileTemperature(output).get_values_for_sync(
+        mode="spatial_2d"
+    )
+    assert [axis.tolist() for axis in locator] == [[2.0, 4.0], [20.0, 40.0]]
+    assert [value.tolist() for value in values] == [[400.0, 600.0]]
+    assert names == ["t"]
+    assert units == ["k"]
+
+
+def test_spatial_2d_sync_accepts_empty_3d_data(tmp_path):
+    output = tmp_path / "temperature.csv"
+    output.write_text("x (m),y (m),z (m),T (K)\n", encoding="utf-8")
+    locator, values, _, _ = FileTemperature(output).get_values_for_sync(
+        mode="spatial_2d"
+    )
+    assert [axis.tolist() for axis in locator] == [[], []]
+    assert [value.tolist() for value in values] == [[]]
