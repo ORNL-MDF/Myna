@@ -90,10 +90,7 @@ def run_command(args, app=None, parallel=None, **kwargs):
             return output
     else:
         print(f"myna subprocess: {args}")
-        with subprocess.Popen(args, **kwargs) as p:
-            output = p.communicate()[0] if p.stdout is not None else None
-            p.wait()
-            return output
+        return subprocess.run(args, check=True, **kwargs).stdout
 
 
 def _command_output(command):
