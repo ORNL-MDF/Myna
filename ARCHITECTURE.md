@@ -192,8 +192,7 @@ Current intended boundaries:
 - `src/myna/core/metadata/` should define metadata requirements and base loading
   behavior, not hard-code one database schema.
 - `src/myna/database/` owns database-specific metadata loading, existence checks,
-  segmentation type, and output sync. MynaJSON distinguishes build print order from
-  part ID map files and resolves map paths relative to the JSON database.
+  segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
   and postprocessing needed to satisfy component file contracts.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
