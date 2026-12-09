@@ -551,24 +551,32 @@ class MynaApp:
         else:
             print(f"Warning: NOT overwriting existing case in: {case_dir}")
 
-    def start_subprocess(self, cmd_args, **kwargs) -> subprocess.Popen | Container:
-        """Starts a subprocess, activating an environment if present
+    def start_subprocess(
+        self, cmd_args, *, use_docker=True, **kwargs
+    ) -> subprocess.Popen | Container:
+        """Start a subprocess using the configured launcher.
 
-        kwargs are passed to the subprocess launcher, Popen or Docker:
-            - For Popen subprocess, this can be used to redirect stdout & stderr, etc.
-            - For Docker subprocesses, this can be used to pass a volume dictionary,
-              whether to remove container after execution, etc.
+        Set use_docker=False to run a host command even when a Docker image is
+        configured for the stage. Keyword arguments go to the selected launcher.
         """
-        # Launch using subprocess.Popen
-        if self.args.docker_image is None:
-            if self.args.env is not None:
-                cmd_arg_str = [f". {self.args.env} && " + " ".join(cmd_args)]
-                process = subprocess.Popen(cmd_arg_str, shell=True, **kwargs)
-                print(f"myna subprocess (PID {process.pid}): {cmd_arg_str}")
-                return process
+        if use_docker and self.args.docker_image is not None:
+            return self.start_docker_subprocess(cmd_args, **kwargs)
+        return self.start_local_subprocess(cmd_args, **kwargs)
+
+    def start_local_subprocess(self, cmd_args, **kwargs) -> subprocess.Popen:
+        """Start a host subprocess, applying the configured environment if present."""
+        if self.args.env is not None:
+            cmd_args = [f". {self.args.env} && " + " ".join(cmd_args)]
+            process = subprocess.Popen(cmd_args, shell=True, **kwargs)
+        else:
             process = subprocess.Popen(cmd_args, **kwargs)
-            print(f"myna subprocess (PID {process.pid}): {cmd_args}")
-            return process
+        print(f"myna subprocess (PID {process.pid}): {cmd_args}")
+        return process
+
+    def start_docker_subprocess(self, cmd_args, **kwargs) -> Container:
+        """Start a container using the stage's Docker image and configuration."""
+        if self.args.docker_image is None:
+            raise ValueError("A Docker image is required to start a Docker subprocess.")
 
         # Launch using Docker through the image's default entrypoint.  Execute the
         # command in bash so application-provided shell syntax (for example,
@@ -644,8 +652,9 @@ class MynaApp:
         return docker_run_kwargs
 
     def start_subprocess_with_mpi_args(self, cmd_args, **kwargs):
-        """Starts a subprocess using `Popen` while taking into account the MynaApp
-        MPI-related options. **kwargs are passed to `subprocess.Popen`
+        """Start a subprocess with MPI options.
+
+        Keyword arguments, including use_docker, are forwarded to start_subprocess.
         """
         modified_cmd_args = []
         if self.args.mpiexec is not None:
