@@ -195,6 +195,8 @@ Current intended boundaries:
   segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
   and postprocessing needed to satisfy component file contracts.
+- Template copying through `MynaApp` preserves existing case files unless overwrite
+  is enabled; the presence of `myna_data.yaml` does not affect this protection.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default

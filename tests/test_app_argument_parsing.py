@@ -815,3 +815,43 @@ def test_openfoam_mesh_part_vtk_execute_parser_is_idempotent(monkeypatch):
     assert _count_option_actions(app.parser, "--scale") == 1
     assert _count_option_actions(app.parser, "--coarse") == 1
     assert _count_option_actions(app.parser, "--refine") == 1
+
+
+@pytest.mark.parametrize("has_metadata", [False, True])
+@pytest.mark.parametrize("overwrite", [False, True])
+def test_copy_template_preserves_existing_case(
+    monkeypatch, tmp_path, has_metadata, overwrite
+):
+    monkeypatch.setattr(sys, "argv", ["test"])
+    template = tmp_path / "template"
+    template.mkdir()
+    (template / "input.txt").write_text("template", encoding="utf-8")
+    case = tmp_path / "case"
+    case.mkdir()
+    (case / "input.txt").write_text("custom", encoding="utf-8")
+    if has_metadata:
+        (case / "myna_data.yaml").write_text("{}", encoding="utf-8")
+    app = MynaApp()
+    app.args.template = str(template)
+    app.args.overwrite = overwrite
+    app.copy_template_to_case(case)
+    assert (case / "input.txt").read_text(encoding="utf-8") == (
+        "template" if overwrite else "custom"
+    )
+
+
+@pytest.mark.parametrize("case_state", ["missing", "empty", "metadata_only"])
+def test_copy_template_initializes_new_case(monkeypatch, tmp_path, case_state):
+    monkeypatch.setattr(sys, "argv", ["test"])
+    template = tmp_path / "template"
+    template.mkdir()
+    (template / "input.txt").write_text("template", encoding="utf-8")
+    case = tmp_path / "case"
+    if case_state != "missing":
+        case.mkdir()
+    if case_state == "metadata_only":
+        (case / "myna_data.yaml").write_text("{}", encoding="utf-8")
+    app = MynaApp()
+    app.args.template = str(template)
+    app.copy_template_to_case(case)
+    assert (case / "input.txt").read_text(encoding="utf-8") == "template"

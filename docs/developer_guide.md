@@ -232,6 +232,8 @@ inside the original template folder should be avoided. When users can point an a
 a custom template directory, prefer targeted updates to the copied files for the
 parameters that the app explicitly owns rather than regenerating whole template files;
 that preserves user-provided settings that are outside the app's declared interface.
+The shared template-copy helper treats a directory containing only `myna_data.yaml`
+as uninitialized, but preserves any other existing case files unless overwrite is enabled.
 
 ## Versioning applications
 
