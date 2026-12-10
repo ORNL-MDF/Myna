@@ -815,3 +815,51 @@ def test_openfoam_mesh_part_vtk_execute_parser_is_idempotent(monkeypatch):
     assert _count_option_actions(app.parser, "--scale") == 1
     assert _count_option_actions(app.parser, "--coarse") == 1
     assert _count_option_actions(app.parser, "--refine") == 1
+
+
+@pytest.mark.parametrize(
+    "flags,expected",
+    [
+        ("--oversubscribe", ["--oversubscribe"]),
+        ("--bind-to none", ["--bind-to", "none"]),
+        ('"--bind-to none"', ["--bind-to", "none"]),
+        ("'--bind-to none'", ["--bind-to", "none"]),
+        ("--bind-to   none", ["--bind-to", "none"]),
+        ("", []),
+        ('""', []),
+    ],
+)
+def test_mpi_flags_preserve_unquoted_and_quoted_values(monkeypatch, flags, expected):
+    monkeypatch.setattr(
+        sys, "argv", ["test", "--mpiexec", "mpirun", "--np", "1", f"--mpiflags={flags}"]
+    )
+    app = MynaApp()
+    launched = []
+    monkeypatch.setattr(
+        app, "start_subprocess", lambda args, **kwargs: launched.append(args)
+    )
+    app.start_subprocess_with_mpi_args(["solver"])
+    assert launched == [["mpirun", "-n", "1", *expected, "solver"]]
+
+
+@pytest.mark.parametrize(
+    "flags,expected",
+    [
+        ("--oversubscribe", ["--oversubscribe"]),
+        ("--bind-to none", ["--bind-to", "none"]),
+        ("", []),
+    ],
+)
+def test_workflow_mpi_flags_reach_launcher(monkeypatch, flags, expected):
+    from myna.core.components.component import Component
+
+    component = Component()
+    component.execute_dict = {"mpiexec": "mpirun", "np": 1, "mpiflags": flags}
+    monkeypatch.setattr(sys, "argv", ["test", *component.get_step_args_list("execute")])
+    app = MynaApp()
+    launched = []
+    monkeypatch.setattr(
+        app, "start_subprocess", lambda args, **kwargs: launched.append(args)
+    )
+    app.start_subprocess_with_mpi_args(["solver"])
+    assert launched == [["mpirun", "-n", "1", *expected, "solver"]]
