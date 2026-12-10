@@ -34,6 +34,13 @@ def test_parse_version_tuple_rejects_unrecognized_versions():
         ("4.0.0", "4.0.0", True),
         ("4.0.1", "4.0.0", True),
         ("3.9.9", "4.0.0", False),
+        ("4.0", "4.0.0", True),
+        ("4.0.0", "4.0", True),
+        ("4.0.0", "4.0.0.0", True),
+        ("4.0-dev", "4.0.0", True),
+        ("4.0", "4.0.1", False),
+        ("4.0.1", "4.0", True),
+        ("4.9", "4.10.0", False),
     ],
 )
 def test_version_at_least(version, minimum_version, expected):
