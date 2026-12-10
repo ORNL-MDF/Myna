@@ -233,6 +233,14 @@ a custom template directory, prefer targeted updates to the copied files for the
 parameters that the app explicitly owns rather than regenerating whole template files;
 that preserves user-provided settings that are outside the app's declared interface.
 
+### AdditiveFOAM scan timing
+
+AdditiveFOAM scan path conversion preserves nonzero initial dwell durations
+from layer-relative scan paths. The region's simulation start and end times
+include that dwell so they use the same time origin as the solver. Legacy
+paths with a zero initial dwell retain the small positive dwell required by
+the solver.
+
 ## Versioning applications
 
 There is base `MynaApp` functionality to extract a version number from process output
