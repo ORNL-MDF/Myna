@@ -233,6 +233,20 @@ a custom template directory, prefer targeted updates to the copied files for the
 parameters that the app explicitly owns rather than regenerating whole template files;
 that preserves user-provided settings that are outside the app's declared interface.
 
+### Material configuration
+
+The 3DThesis, AdditiveFOAM and Adamantine wrappers that use Mist accept the
+following optional configure-stage arguments:
+
+- `mist-file`: path to a custom Mist JSON material file, relative to the
+  workflow input file or absolute. This replaces the bundled material file.
+- `skip-mist: true`: retain template material properties and laser absorption
+  without calling Mist. Normal case-specific adjustments such as preheat,
+  beam power and explicitly configured boundary conditions still apply.
+
+These options are mutually exclusive. When neither is specified, Myna uses
+the bundled Mist material selected by the build metadata.
+
 ## Versioning applications
 
 There is base `MynaApp` functionality to extract a version number from process output

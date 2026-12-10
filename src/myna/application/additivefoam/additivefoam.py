@@ -17,6 +17,7 @@ import pandas as pd
 import numpy as np
 from myna.core.app.base import MynaApp
 from myna.application.openfoam.mesh import update_parameter
+from myna.application.material import mist_material_path
 
 
 class AdditiveFOAM(MynaApp):
@@ -66,12 +67,10 @@ class AdditiveFOAM(MynaApp):
         """
 
         material = self.settings["data"]["build"]["build_data"]["material"]["value"]
-        material_data = os.path.join(
-            os.environ["MYNA_INSTALL_PATH"],
-            "mist_material_data",
-            f"{material}.json",
-        )
-        mat = mist.core.MaterialInformation(material_data)
+        material_data = mist_material_path(self.args, material)
+        if material_data is None:
+            return
+        mat = mist.core.MaterialInformation(str(material_data))
         transport_filepath = os.path.join(case_dir, "constant", "transportProperties")
         thermo_filepath = os.path.join(case_dir, "constant", "thermoPath")
         mat.write_additivefoam_input(
