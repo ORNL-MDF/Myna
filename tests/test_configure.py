@@ -247,3 +247,38 @@ def test_config_ignore_missing_layers_still_fails_for_region_steps(tmp_path):
 
     with pytest.raises(KeyError):
         myna.core.workflow.config.config(os.fspath(input_file))
+
+
+@pytest.mark.parametrize("with_parts", [False, True])
+def test_config_uses_each_build_regions_own_time_segments(
+    tmp_path, monkeypatch, with_parts
+):
+    # Restore workflow environment after running config.
+    monkeypatch.delenv("MYNA_INPUT", raising=False)
+    monkeypatch.delenv("MYNA_CONFIG_INPUT", raising=False)
+    settings = {
+        "steps": [],
+        "data": {
+            "build": {
+                "datatype": "Pelican",
+                "name": "time-build",
+                "path": str(tmp_path),
+                "parts": {"P0": {"time_segments": ["10-20"]}} if with_parts else {},
+                "build_regions": {
+                    "R1": {"time_segments": ["20-30", "40-50"]},
+                    "R2": {"time_segments": ["60-70", "80-90", "100-110"]},
+                    "R3": {"time_segments": []},
+                },
+            }
+        },
+    }
+    input_file = tmp_path / "input.yaml"
+    output_file = tmp_path / "configured.yaml"
+    write_input(settings, input_file)
+    myna.core.workflow.config.config(str(input_file), str(output_file))
+    build = load_input(output_file)["data"]["build"]
+    assert build["build_regions"]["R1"]["layerlist"] == [0, 1]
+    assert build["build_regions"]["R2"]["layerlist"] == [0, 1, 2]
+    assert build["build_regions"]["R3"]["layerlist"] == []
+    if with_parts:
+        assert build["parts"]["P0"]["layers"] == [0]

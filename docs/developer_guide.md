@@ -116,6 +116,9 @@ regardless of if there is an existing application. This will allow you to test t
 correct metadata is being supplied to the case directories. When composing your
 input file, just provide an arbitrary name for the application, e.g., "test".
 
+For time-segmented databases, configuration maps each part or build region
+independently from its own time segments to zero-based layer indices.
+
 For workflows that request explicit layer lists, `myna config` normally fails when a
 requested layer cannot be loaded from the database. Users can opt into best-effort
 configuration for independent layer-wise cases with:
