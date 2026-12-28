@@ -242,7 +242,8 @@ numeric `major.minor.patch` components parsed from the discovered version string
 follows semver ordering for the numeric core. Suffixes such as `-dev` or other build- or
 packaging-specific trailing labels are intentionally ignored for version-specific checks
 performed through `myna.core.utils.parse_version_tuple()` and
-`myna.core.utils.version_at_least()`.
+`myna.core.utils.version_at_least()`. Omitted trailing numeric components are treated
+as zero, so versions such as `4.0` and `4.0.0` compare equally.
 If a wrapper enforces an app-specific minimum executable version, document that minimum
 in the corresponding user-facing example or app documentation so workflow authors can
 see the requirement before runtime.
