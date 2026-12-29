@@ -53,7 +53,7 @@ The main user workflows are:
 | `src/myna/database/` | Database readers/adapters and datatype lookup | Keep database-specific parsing and sync here |
 | `src/myna/application/` | Wrappers/templates for external applications | Keep tool-specific configure/execute/postprocess logic here |
 | `src/myna/cli/peregrine_launcher/` | Peregrine launch templates and default workspace | Used by `myna launch_peregrine` |
-| `src/myna/mist_material_data/` | Packaged material JSON data | Package data used by application workflows |
+| `src/myna/mist_material_data/` | Packaged material JSON data | Mist-backed wrappers share material selection through `myna.application.material` |
 | `tests/` | Pytest suite | Default test command excludes `apps` marker |
 | `examples/cases/` | Runnable workflow cases | See `examples/cases/README.md` for dependency matrix |
 | `examples/databases/` | Sample database fixtures | Some generated outputs under these trees are ignored |
@@ -194,8 +194,9 @@ Current intended boundaries:
 - `src/myna/database/` owns database-specific metadata loading, existence checks,
   segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
-  and postprocessing needed to satisfy component file contracts. Mist-backed wrappers
-  share material option registration and file resolution in `application/material.py`.
+  and postprocessing needed to satisfy component file contracts.
+- Workflow MPI flag strings are forwarded as a single argument and split into
+  whitespace-delimited MPI options by `MynaApp`; optional outer quotes are supported.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default

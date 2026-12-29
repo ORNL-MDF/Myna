@@ -201,6 +201,13 @@ functions into three stages. If the model is not Python-based, these stages can 
 wrap other commands as needed. All steps are optional and if one of these modules is
 not present, it will be ignored.
 
+During `configure`, Mist-backed 3DThesis, AdditiveFOAM and Adamantine wrappers
+use the bundled material selected by the build metadata. Set `mist-file` to
+an absolute path or a JSON path relative to the workflow input file to supply
+custom data. Alternatively, set `skip-mist: true` to keep the template's
+material properties and laser absorption. Case-specific settings such as
+preheat and beam power still apply. The two options are mutually exclusive.
+
 Many of the already implemented apps use the `argparse` library to parse
 user-specified inputs. In the input file, `configure`, `execute`, and
 `postprocess` allow users to pass options to each stage for the app. Any parameters
@@ -208,6 +215,10 @@ that you wish to have accessible to users are intended to be adjusted through su
 options, which are exposed to the active stage through `sys.argv` in the format
 `--key value` or `--key` for Boolean flags. For Boolean flags, the assumed behavior is
 False if the flag is not passed and True if the flag is passed.
+The MPI flag string is passed as a single `--mpiflags=value` argument so a
+single dash-prefixed flag (such as `--oversubscribe`) is not mistaken for
+another Myna option. The MPI launcher accepts optional surrounding quotes
+and splits the flag string on whitespace.
 
 Applications that derive from `MynaApp` should read workflow state from app attributes
 such as `self.input_file`, `self.step_name`, `self.last_step_name`, and
@@ -229,20 +240,6 @@ a custom template directory, prefer targeted updates to the copied files for the
 parameters that the app explicitly owns rather than regenerating whole template files;
 that preserves user-provided settings that are outside the app's declared interface.
 
-### Material configuration
-
-The 3DThesis, AdditiveFOAM and Adamantine wrappers that use Mist accept the
-following optional configure-stage arguments:
-
-- `mist-file`: path to a custom Mist JSON material file, relative to the
-  workflow input file or absolute. This replaces the bundled material file.
-- `skip-mist: true`: retain template material properties and laser absorption
-  without calling Mist. Normal case-specific adjustments such as preheat,
-  beam power and explicitly configured boundary conditions still apply.
-
-These options are mutually exclusive. When neither is specified, Myna uses
-the bundled Mist material selected by the build metadata.
-
 ## Versioning applications
 
 There is base `MynaApp` functionality to extract a version number from process output
@@ -256,7 +253,8 @@ numeric `major.minor.patch` components parsed from the discovered version string
 follows semver ordering for the numeric core. Suffixes such as `-dev` or other build- or
 packaging-specific trailing labels are intentionally ignored for version-specific checks
 performed through `myna.core.utils.parse_version_tuple()` and
-`myna.core.utils.version_at_least()`.
+`myna.core.utils.version_at_least()`. Omitted trailing numeric components are treated
+as zero, so versions such as `4.0` and `4.0.0` compare equally.
 If a wrapper enforces an app-specific minimum executable version, document that minimum
 in the corresponding user-facing example or app documentation so workflow authors can
 see the requirement before runtime.
