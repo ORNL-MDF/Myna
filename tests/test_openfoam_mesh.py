@@ -8,6 +8,8 @@
 #
 """Tests for OpenFOAM command dispatch."""
 
+import subprocess
+import sys
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -94,3 +96,20 @@ def test_update_parameter_uses_context_for_command_runner():
             "system/controlDict",
         ],
     )
+
+
+def test_standalone_command_raises_on_nonzero_exit():
+    command = [sys.executable, "-c", "raise SystemExit(7)"]
+    with pytest.raises(subprocess.CalledProcessError) as exc:
+        mesh.run_command(command)
+    assert exc.value.returncode == 7
+    assert exc.value.cmd == command
+
+
+def test_standalone_command_returns_stdout():
+    result = mesh.run_command(
+        [sys.executable, "-c", "print('mesh output')"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    assert result == b"mesh output\n"
