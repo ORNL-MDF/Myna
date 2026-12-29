@@ -610,6 +610,10 @@ class Component:
 
                 # Handle string value
                 elif isinstance(value, (str, float, int)):
+                    # MPI flags may themselves begin with a dash. Keep their
+                    # value attached so argparse cannot mistake it for an option.
+                    if key == "mpiflags" and isinstance(value, str):
+                        return [f"--{key}={value}"]
                     if " " in str(value):
                         return ["--" + str(key), get_quoted_str(value)]
                     else:
