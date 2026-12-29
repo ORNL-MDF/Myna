@@ -127,7 +127,8 @@ extracts metadata. New shared workflow code should prefer `WorkflowContext`,
   `types` such as `build`, `build_region`, `part`, `region`, and `layer`.
 - **Application wrapper**: Tool-specific code under `src/myna/application/<app>/<class>/`
   that may provide `configure.py`, `execute.py`, and `postprocess.py` stage modules.
-  Wrappers commonly use `myna.core.app.MynaApp`.
+  Wrappers commonly use `myna.core.app.MynaApp`, which preserves existing
+  case files by default when copying a template.
 - **Database adapter**: A subclass of `myna.core.db.Database` under
   `src/myna/database/` that loads metadata and syncs outputs for a supported data
   source.
@@ -195,8 +196,8 @@ Current intended boundaries:
   segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
   and postprocessing needed to satisfy component file contracts.
-- Template copying through `MynaApp` preserves existing case files unless overwrite
-  is enabled; the presence of `myna_data.yaml` does not affect this protection.
+- Workflow MPI flag strings are forwarded as a single argument and split into
+  whitespace-delimited MPI options by `MynaApp`; optional outer quotes are supported.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default

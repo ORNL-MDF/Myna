@@ -148,8 +148,8 @@ class Pelican(Database):
         segment_dict = self.get_segment_details(part, layer)
         if os.path.exists(self.scan_export_dict):
             with open(self.scan_export_dict, "r", encoding="utf-8") as f:
-                scan_exports = yaml.safe_load(f)
-            for key, entry in scan_exports[part_str].items():
+                scan_exports = yaml.safe_load(f) or {}
+            for key, entry in scan_exports.get(part_str, {}).items():
                 if (
                     entry["start_time"] == segment_dict["start_time"]
                     and entry["end_time"] == segment_dict["end_time"]
