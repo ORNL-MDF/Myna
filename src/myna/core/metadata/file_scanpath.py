@@ -49,38 +49,22 @@ class Scanpath(LayerFile):
         """If scanfile has multiple z-values, then find the slices of the scan
         segments that have constant z-values
 
-        Returns a list of tuples of the starting and ending row indices for the
+        Returns a list of tuples of the inclusive starting and ending row indices for the
         segments and the associated polars DataFrame. For example, if there are two
-        equal "layers" of constant z-heights in the same scan path file with 200 layers,
+        equal "layers" of constant z-heights in the same scan path file with 200 rows,
         this would output `([(0,99), (100,199)], df)`"""
-        index_0 = 0
-        index_1 = -1
-        z_0 = None
-        index_pairs = []
         df = self.load_to_dataframe()
-        for index, (row) in enumerate(df.iter_rows(named=True)):
-            # If at the start, set current z-value and start index
-            if z_0 is None:
-                index_0 = index
-                z_0 = row["Z(mm)"]
+        if df.is_empty():
+            return [], df
 
-            # If the same z-value as the last row, update end index
-            elif z_0 == row["Z(mm)"]:
-                index_1 = index
+        index_pairs = []
+        start = 0
+        previous_z = df["Z(mm)"][0]
+        for index, z in enumerate(df["Z(mm)"]):
+            if z != previous_z and index > start:
+                index_pairs.append((start, index - 1))
+                start = index
+            previous_z = z
 
-            # If not the same z-value as the last row, record the start and end indices
-            # and update the z-value
-            else:
-                z_0 = row["Z(mm)"]
-                index_pairs.append((index_0, index_1))
-                index_0 = index
-
-        # Handle if there is only one segment
-        if len(index_pairs) == 0:
-            index_pairs.append((0, df.shape[0]))
-
-        # Handle last segment if there are multiple segments
-        elif (index_0, index_1) != index_pairs[-1]:
-            index_pairs.append((index_0, index_1))
-
-        return (index_pairs, df)
+        index_pairs.append((start, df.height - 1))
+        return index_pairs, df
