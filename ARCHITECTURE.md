@@ -195,6 +195,8 @@ Current intended boundaries:
   segmentation type, and output sync.
 - `src/myna/application/` owns external-tool wrappers, templates, executable handling,
   and postprocessing needed to satisfy component file contracts.
+- Workflow MPI flag strings are forwarded as a single argument and split into
+  whitespace-delimited MPI options by `MynaApp`; optional outer quotes are supported.
 - `MynaApp` Docker launches run as the UID of the process that starts Myna by default,
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default
