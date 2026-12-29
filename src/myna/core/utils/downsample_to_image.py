@@ -54,9 +54,13 @@ def downsample_to_image(
 
     # Convert data to 2D using the specified method
     if mode == "max":
+        image.fill(-np.inf)
         np.maximum.at(image, (i, j), values)
+        image[np.isneginf(image)] = 0
     elif mode == "min":
+        image.fill(np.inf)
         np.minimum.at(image, (i, j), values)
+        image[np.isposinf(image)] = 0
     elif mode == "average":
         np.add.at(image, (i, j), values)
         image2 = np.zeros(shape=image.shape)
