@@ -651,8 +651,10 @@ class MynaApp:
         if self.args.mpiexec is not None:
             modified_cmd_args.extend([self.args.mpiexec, "-n", self.args.np])
             if self.args.mpiflags is not None:
-                split_flags = self.args.mpiflags[1:-1].strip().split(" ")
-                modified_cmd_args.extend(split_flags)
+                flags = self.args.mpiflags.strip()
+                if len(flags) >= 2 and flags[0] == flags[-1] and flags[0] in ("'", '"'):
+                    flags = flags[1:-1]
+                modified_cmd_args.extend(flags.split())
         modified_cmd_args.extend(cmd_args)
         modified_cmd_args = [str(x) for x in modified_cmd_args]
         return self.start_subprocess(modified_cmd_args, **kwargs)
