@@ -40,7 +40,11 @@ class File:
 
         # For CSV files, check that expected columns are present
         if self.filetype.lower() in ["csv", ".csv"]:
-            df = pl.read_csv(self.file, n_rows=0)
+            try:
+                df = pl.read_csv(self.file, n_rows=0)
+            except (pl.exceptions.NoDataError, pl.exceptions.ComputeError) as exc:
+                print(f"WARNING: Could not read CSV header in {self.file}: {exc}")
+                return False
             cols = [x.lower() for x in df.columns]
             expected_cols = [x.fstr for x in self.variables]
             expected_cols_types = [x.dtype for x in self.variables]
