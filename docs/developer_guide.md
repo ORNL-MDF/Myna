@@ -116,6 +116,12 @@ regardless of if there is an existing application. This will allow you to test t
 correct metadata is being supplied to the case directories. When composing your
 input file, just provide an arbitrary name for the application, e.g., "test".
 
+During configuration, adjacent components must have compatible declared file types.
+A component requiring input must follow a component that produces that type (or a
+subclass). A mismatch raises an error naming both steps and file types before
+metadata extraction. A first step with an input requirement retains its existing
+warning, so workflows using independently supplied inputs remain possible.
+
 For workflows that request explicit layer lists, `myna config` normally fails when a
 requested layer cannot be loaded from the database. Users can opt into best-effort
 configuration for independent layer-wise cases with:
