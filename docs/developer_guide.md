@@ -130,6 +130,10 @@ cases are independent by layer, such as part-layer or build-region-layer steps.
 Region-layer steps still fail when any requested layer is missing because those cases
 depend on the complete requested layer set.
 
+For time-segmented builds, each part and build region gets its own zero-based
+layer indices. A region with three time segments uses layers `0, 1, 2`
+regardless of the number of segments in other regions or parts.
+
 By default, `myna run` fails when an application finishes without producing one of its
 expected output files. For best-effort workflows, the Myna-level `ignore_output_errors` flag
 can skip that output-validation failure and continue to the next workflow step:
