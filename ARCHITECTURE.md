@@ -127,8 +127,7 @@ extracts metadata. New shared workflow code should prefer `WorkflowContext`,
   `types` such as `build`, `build_region`, `part`, `region`, and `layer`.
 - **Application wrapper**: Tool-specific code under `src/myna/application/<app>/<class>/`
   that may provide `configure.py`, `execute.py`, and `postprocess.py` stage modules.
-  Wrappers commonly use `myna.core.app.MynaApp`, which preserves existing
-  case files by default when copying a template.
+  Wrappers commonly use `myna.core.app.MynaApp`.
 - **Database adapter**: A subclass of `myna.core.db.Database` under
   `src/myna/database/` that loads metadata and syncs outputs for a supported data
   source.
