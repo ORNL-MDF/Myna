@@ -120,10 +120,17 @@ In general, these examples can be run by navigating into any of the case directo
 and then executing:
 
 ```shell
+myna validate
 myna config
 myna run
 myna sync
 ```
+
+`myna config` validates application executables before creating workflow files.
+Use `myna validate` for the same check without modifying the workflow. Configure an
+application executable with the `exec` option in the step's `execute` stage. The
+legacy step-level `executable` key is deprecated, remains supported with a
+deprecation warning, and is scheduled for removal in Myna 1.3.
 
 You can also copy the full `examples/` tree out of the Myna repository to run
 elsewhere. If you copy an individual case instead, update the path to the build under

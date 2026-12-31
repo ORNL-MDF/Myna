@@ -23,6 +23,18 @@ class AdamantineApp(MynaApp):
     def __init__(self):
         super().__init__()
         self.app_type = "adamantine"
+        self.register_argument(
+            "--exec",
+            default="adamantine",
+            type=str,
+            help="(str) Adamantine executable",
+        )
+        self.parse_known_args()
+
+    def get_required_executables(self, operation):
+        if operation == "execute":
+            return [self.args.exec]
+        return []
 
     def boost_info_file_to_dict(self, input_file: str | Path):
         """Loads a Boost info format adamantine input file to a Python dictionary

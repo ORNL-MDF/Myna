@@ -163,6 +163,56 @@ class Component:
     def _run_stage_subprocess(self, cmd):
         subprocess.run(cmd, check=True)
 
+    def validate_executables(self, strict=None):
+        """Parse each available application stage and validate its executables."""
+        for operation in ("configure", "execute", "postprocess"):
+            script_name = os.path.join(
+                os.environ["MYNA_APP_PATH"],
+                self.component_application,
+                self.component_class,
+                f"{operation}.py",
+            )
+            if not os.path.exists(script_name):
+                continue
+
+            module_name = ".".join(
+                [
+                    "myna",
+                    "application",
+                    self.component_application,
+                    self.component_class,
+                    "app",
+                ]
+            )
+            module = importlib.import_module(module_name)
+            app_classes = [
+                value
+                for value in vars(module).values()
+                if isinstance(value, type)
+                and value.__module__ == module.__name__
+                and hasattr(value, f"parse_{operation}_arguments")
+            ]
+            if not app_classes:
+                continue
+
+            stage_args = self.cmd_preformat(self.get_step_args_list(operation))
+            previous_argv = sys.argv
+            sys.argv = [script_name, *stage_args]
+            try:
+                app = app_classes[0]()
+                try:
+                    getattr(app, f"parse_{operation}_arguments")()
+                except SystemExit:
+                    # Some stage parsers call sys.exit() for control flags such
+                    # as --skip. Validation only needs the parsed app settings;
+                    # a parser exit must not abort workflow validation.
+                    pass
+                required = app.get_required_executables(operation)
+                if required:
+                    app.validate_executable(required, strict=strict)
+            finally:
+                sys.argv = previous_argv
+
     def _should_run_stage_in_process(self, script_name):
         installed_script = os.path.join(
             os.environ["MYNA_INSTALL_PATH"],
@@ -254,6 +304,14 @@ class Component:
                 workspace_dict = workspace_dict.get(self.component_class, {})
                 self.executable = workspace_dict.get("executable", self.executable)
             self.executable = step_settings.get("executable", self.executable)
+            if "executable" in step_settings:
+                warnings.warn(
+                    f"Step {self.name} executable is deprecated and will be removed "
+                    "in Myna 1.3; set the `exec` option in the step's `execute` "
+                    "stage instead.",
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
 
             # If an output_template is specified, use it.
             # Otherwise, use a combination of the class, component, and output names.
@@ -584,47 +642,31 @@ class Component:
         arg_dict = getattr(self, f"{operation}_dict")
         arglist = []
 
-        # Function to identify obsolete input dictionary keys:
-        def check_obsolete_args(dict_key, value, operation):
-            obsolete_keys = ["exec"]
-            if dict_key in obsolete_keys:
-                warning_msg = (
-                    f" Step {self.name} {operation}"
-                    + f' argument "{dict_key}" for {operation} is'
-                    + " obsolete. Using default value. Instead, use: "
-                    + f"  \n\t{self.name}:"
-                    + f"  \n\t  executable: {value}\n"
-                )
-                warnings.warn(warning_msg)
-                return True
-            return False
-
         def _get_arglist(key, value, operation) -> list:
             """Parse the value to the expected flag format"""
-            if not check_obsolete_args(key, value, operation):
-                # Check for boolean flag
-                if isinstance(value, bool):
-                    # Assume that default flag behavior is False
-                    if value:
-                        return [f"--{key}"]
+            # Check for boolean flag
+            if isinstance(value, bool):
+                # Assume that default flag behavior is False
+                if value:
+                    return [f"--{key}"]
 
-                # Handle string value
-                elif isinstance(value, (str, float, int)):
-                    # MPI flags may themselves begin with a dash. Keep their
-                    # value attached so argparse cannot mistake it for an option.
-                    if key == "mpiflags" and isinstance(value, str):
-                        return [f"--{key}={value}"]
-                    if " " in str(value):
-                        return ["--" + str(key), get_quoted_str(value)]
-                    else:
-                        return ["--" + str(key), str(value)]
+            # Handle string value
+            elif isinstance(value, (str, float, int)):
+                # MPI flags may themselves begin with a dash. Keep their
+                # value attached so argparse cannot mistake it for an option.
+                if key == "mpiflags" and isinstance(value, str):
+                    return [f"--{key}={value}"]
+                if " " in str(value):
+                    return ["--" + str(key), get_quoted_str(value)]
+                else:
+                    return ["--" + str(key), str(value)]
 
-                # Handle list value
-                elif isinstance(value, list):
-                    return ["--" + str(key), *[str(x) for x in value]]
+            # Handle list value
+            elif isinstance(value, list):
+                return ["--" + str(key), *[str(x) for x in value]]
 
-                # If unhandled, return empty
-                return []
+            # If unhandled, return empty
+            return []
 
         # Get values from the workspace, ignoring any that are in the input file
         if self.workspace is not None:

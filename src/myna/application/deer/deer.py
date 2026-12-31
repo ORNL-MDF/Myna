@@ -22,6 +22,12 @@ class DeerApp(MynaApp):
 
     def parse_shared_arguments(self):
         self.register_argument(
+            "--exec",
+            default="deer-opt",
+            type=str,
+            help="(str) DEER executable",
+        )
+        self.register_argument(
             "--moosepath",
             default=None,
             type=str,
@@ -35,3 +41,8 @@ class DeerApp(MynaApp):
     def parse_execute_arguments(self):
         self.parse_shared_arguments()
         self.parse_known_args()
+
+    def get_required_executables(self, operation):
+        if operation == "execute":
+            return [self.args.exec]
+        return []

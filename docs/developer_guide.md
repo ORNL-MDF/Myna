@@ -259,6 +259,23 @@ a custom template directory, prefer targeted updates to the copied files for the
 parameters that the app explicitly owns rather than regenerating whole template files;
 that preserves user-provided settings that are outside the app's declared interface.
 
+## Declaring application executables
+
+`MynaApp` does not register an executable option. An application that runs one external
+binary registers an app-level `exec` argument with its default executable name, for
+example `self.register_argument("--exec", default="ExaCA", type=str, ...)`, and runs
+`self.args.exec`. `exec` is a single string. Applications that do not register `--exec`
+ignore it if a user supplies one.
+
+Applications that need more than one binary (for example Cubit, which uses `psculpt` and
+`epu`) should not overload `exec`. Define a custom argument, such as `cubitpath`, and use
+it to set an internal variable for each binary so every executable is routed to the
+right place.
+
+Override `get_required_executables(operation)` to return the executables needed for
+`"configure"`, `"execute"`, or `"postprocess"`; `myna config` and `myna validate` use
+that list to check each executable before any workflow files are created.
+
 ## Versioning applications
 
 There is base `MynaApp` functionality to extract a version number from process output

@@ -204,9 +204,22 @@ Current intended boundaries:
   so bind-mounted outputs remain host-writable; a stage's Docker configuration can
   explicitly override that user. Docker launches preserve the image's default
   entrypoint unless a stage's Docker configuration explicitly sets `entrypoint`.
+- Executable requirements are declared by application wrappers and validated at the
+  beginning of `myna config` or by the side-effect-free `myna validate` command.
+  Each application that runs a single external binary registers an app-level `exec`
+  stage option with its default executable name (for example `ExaCA` or `3DThesis`);
+  `MynaApp` itself does not register `exec`. Applications with several binaries, such
+  as Cubit, derive them from their own options. The legacy step-level `executable`
+  key is a deprecated compatibility path, emits a deprecation warning, and is
+  scheduled for removal in Myna 1.3.
 - App-level executable version gates should compare the numeric semver core of discovered
   version strings; packaging suffixes such as `-dev` may be preserved for display but are
   intentionally ignored for minimum-version decisions through shared version utilities.
+- `myna config` validates required executables strictly by default before creating case
+  files. Set `myna.validate_all_executable: false` to opt out and receive warnings.
+  The side-effect-free `myna validate` command and application argument parsing retain
+  their warning default; strict validation can also be requested with
+  `--validate-executable`.
 - `src/myna/cli/` contains launch templates and CLI-specific support; general workflow
   behavior belongs under `src/myna/core/workflow/`.
 - `tests/` contains test-only helpers. Do not import from `tests/` in runtime modules.

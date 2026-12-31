@@ -27,6 +27,12 @@ class ExaCA(MynaApp):
     def parse_shared_arguments(self):
         """Setup ExaCA-specific inputs"""
         self.register_argument(
+            "--exec",
+            default="ExaCA",
+            type=str,
+            help="(str) ExaCA executable",
+        )
+        self.register_argument(
             "--cell-size", type=float, help="(float) ExaCA cell size in microns"
         )
         self.register_argument(
@@ -62,9 +68,11 @@ class ExaCA(MynaApp):
     def parse_execute_arguments(self):
         self.parse_shared_arguments()
         self.parse_known_args()
-        self.validate_executable("ExaCA")
-        if self.args.exec is None:
-            self.args.exec = "ExaCA"
+
+    def get_required_executables(self, operation):
+        if operation == "execute":
+            return [self.args.exec]
+        return []
 
     def parse_postprocess_arguments(self):
         self.parse_shared_arguments()
