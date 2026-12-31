@@ -156,8 +156,8 @@ def write_codebase_status_to_file(parser):
                 pass
 
     # Get all applications
-    path = os.environ["MYNA_APP_PATH"]
-    basepath = os.environ["MYNA_INSTALL_PATH"]
+    path = str(core.paths.get_app_path())
+    basepath = str(core.paths.get_install_path())
     lines.append("\n## Applications\n\n")
     ignore_names = ["__pycache__"]
     for root, dirs, files in os.walk(path):

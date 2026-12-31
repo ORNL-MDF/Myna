@@ -14,6 +14,7 @@ import shutil
 import numpy as np
 import polars as pl
 
+from myna.core import paths as core_paths
 from myna.core.app.base import MynaApp
 from myna.core.utils import nested_set
 from myna.core.workflow.load_input import load_input
@@ -133,7 +134,7 @@ class ExaCA(MynaApp):
         """Resolve the ExaCA material definition file for the current build."""
         material = myna_settings["build"]["build_data"]["material"]["value"]
         return os.path.join(
-            os.environ["MYNA_APP_PATH"], "exaca", "materials", f"{material}.json"
+            core_paths.get_app_path(), "exaca", "materials", f"{material}.json"
         )
 
     def _get_orientation_file(self):

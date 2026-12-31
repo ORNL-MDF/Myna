@@ -38,15 +38,13 @@ Available subpackages:
 
 import os
 
-# Set environment variables on package import
-os.environ["MYNA_INSTALL_PATH"] = os.path.sep.join(
-    os.path.abspath(__file__).split(os.path.sep)[:-2]
-)
+from . import paths
 
-os.environ["MYNA_APP_PATH"] = os.path.join(
-    os.path.sep.join(os.path.abspath(__file__).split(os.path.sep)[:-2]),
-    "application",
-)
+# Export install locations for user-supplied commands that reference
+# $MYNA_INSTALL_PATH and $MYNA_APP_PATH. Myna code should use `myna.core.paths`
+# instead of reading these back from the environment.
+os.environ["MYNA_INSTALL_PATH"] = str(paths.get_install_path())
+os.environ["MYNA_APP_PATH"] = str(paths.get_app_path())
 
 # Submodules
 from . import metadata
@@ -57,6 +55,7 @@ from . import utils
 from . import db
 
 __all__ = [
+    "paths",
     "metadata",
     "components",
     "files",

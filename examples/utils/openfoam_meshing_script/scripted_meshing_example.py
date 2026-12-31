@@ -13,10 +13,11 @@ application's functionality are needed.
 import os
 import shutil
 from myna.application.openfoam import mesh
+from myna.core import paths as core_paths
 
 # Copy template directory
 template_dir = os.path.join(
-    os.environ["MYNA_APP_PATH"], "openfoam", "mesh_part_vtk", "template"
+    core_paths.get_app_path(), "openfoam", "mesh_part_vtk", "template"
 )
 working_dir = os.path.abspath(os.path.join(".", "example_case"))
 shutil.copytree(template_dir, working_dir, dirs_exist_ok=True)

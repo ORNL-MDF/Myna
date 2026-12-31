@@ -22,6 +22,7 @@ import docker
 from docker.models.containers import Container
 import yaml
 from myna.core.app._argument_registrar import _ArgumentRegistrar
+from myna.core import paths as core_paths
 from myna.core.context import get_workflow_context
 from myna.core.workflow.load_input import load_input
 from myna.core.utils import is_executable, get_quoted_str, version_at_least
@@ -38,8 +39,6 @@ class MynaApp:
     While applications are not required to inherit this class,
     using the MynaApp functionality where possible for consistent behavior across apps.
     """
-
-    ENV_APP_PATH = "MYNA_APP_PATH"
 
     def __init__(self):
         # Set the print name as well as the Myna app and class names
@@ -183,7 +182,7 @@ class MynaApp:
 
     @property
     def path(self):
-        app_path = Path(os.environ.get(self.ENV_APP_PATH, ""))
+        app_path = core_paths.get_app_path()
         if self.app_type is not None:
             app_path = app_path / Path(self.app_type)
         if self.class_name is not None:

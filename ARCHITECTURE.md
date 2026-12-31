@@ -45,6 +45,7 @@ The main user workflows are:
 | `src/myna/` | Python package source | Runtime code lives here |
 | `src/myna/core/` | Workflow orchestration, components, file abstractions, metadata, app base helpers, utilities | Prefer generic workflow behavior here |
 | `src/myna/core/context.py` | Explicit workflow context shared by orchestration, components, app wrappers, metadata, and sync helpers | Prefer this over workflow-specific environment variables for new shared behavior |
+| `src/myna/core/paths.py` | `get_install_path()` and `get_app_path()` locate resources in the installed package | Use these instead of reading `MYNA_INSTALL_PATH`/`MYNA_APP_PATH` from `os.environ` |
 | `src/myna/core/workflow/` | `config`, `run`, `sync`, `status`, and input loading stages | CLI entrypoint delegates here |
 | `src/myna/core/components/` | Workflow component classes and lookup table | Component string keys are user-facing compatibility surface |
 | `src/myna/core/files/` | Output file classes and validation/sync value extraction | Add new output formats here |
@@ -87,6 +88,13 @@ On import, `src/myna/core/__init__.py` sets:
 
 - `MYNA_INSTALL_PATH` to the installed `myna` package root;
 - `MYNA_APP_PATH` to the installed `myna/application` directory.
+
+These variables are exported only for user-supplied commands, which may reference
+`$MYNA_INSTALL_PATH` and `$MYNA_APP_PATH`. Myna code locates package resources with
+`myna.core.paths.get_install_path()` and `get_app_path()`, which derive the paths from
+the package location, so it does not depend on import order or the environment. Call
+the accessors at the point of use (`from myna.core import paths`) so tests can
+substitute an install location.
 
 The top-level `myna` package, application package, and database package expose
 their public subpackages/adapters lazily. This keeps optional application and
