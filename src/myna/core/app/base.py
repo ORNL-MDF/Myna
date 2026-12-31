@@ -302,12 +302,12 @@ class MynaApp:
         Subclasses can override this method and call `self.parse_known_args()`.
         """
 
-    def get_required_executables(self, operation=None):
+    def get_required_executables(self, operation):
         """Return executable names required by an application stage.
 
-        ``operation`` is accepted so application wrappers can declare different
-        requirements for configure, execute, and postprocess.  The default app
-        has no executable requirements.
+        ``operation`` ("configure", "execute", or "postprocess") is required so
+        application wrappers declare their requirements per stage.  The default
+        app has no executable requirements.
         """
         return []
 

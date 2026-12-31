@@ -44,8 +44,8 @@ class CubitApp(MynaApp):
         self.exe_psculpt = os.path.join(path_prefix, "psculpt")
         self.exe_epu = os.path.join(path_prefix, "epu")
 
-    def get_required_executables(self, operation=None):
-        if operation is None or operation == "execute":
+    def get_required_executables(self, operation):
+        if operation == "execute":
             return [self.exe_psculpt, self.exe_epu]
         return []
 

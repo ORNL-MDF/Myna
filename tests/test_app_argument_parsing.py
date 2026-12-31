@@ -534,7 +534,7 @@ def test_cubit_declares_assembled_executable_paths(monkeypatch):
 
     app.parse_configure_arguments()
 
-    assert app.get_required_executables() == ["psculpt", "epu"]
+    assert app.get_required_executables("execute") == ["psculpt", "epu"]
 
 
 @pytest.mark.parametrize(

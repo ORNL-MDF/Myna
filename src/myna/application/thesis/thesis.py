@@ -279,8 +279,8 @@ class Thesis(MynaApp):
         """
         return self.args.exec or self.args.thesis_bin
 
-    def get_required_executables(self, operation=None):
-        if operation is None or operation == "execute":
+    def get_required_executables(self, operation):
+        if operation == "execute":
             return [self.thesis_bin]
         return []
 
