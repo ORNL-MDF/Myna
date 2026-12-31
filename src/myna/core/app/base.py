@@ -540,9 +540,10 @@ class MynaApp:
 
         # Get list of files in case directory, except for the myna data file
         try:
-            case_dir_files = os.listdir(case_dir)
-            case_dir_files.remove("myna_data.yaml")
-        except (ValueError, FileNotFoundError):
+            case_dir_files = [
+                name for name in os.listdir(case_dir) if name != "myna_data.yaml"
+            ]
+        except FileNotFoundError:
             case_dir_files = []
 
         # Copy if there are no existing files in the case directory or overwrite is specified

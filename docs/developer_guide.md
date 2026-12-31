@@ -234,6 +234,10 @@ Because stage modules are imported and executed in-process, they should restore 
 global process state they modify, especially the current working directory. Prefer
 `myna.core.utils.working_directory()` over bare `os.chdir()` calls.
 
+`MynaApp.copy_template_to_case` initializes a missing or empty case directory
+and one containing only `myna_data.yaml`. If any other files are present,
+the helper skips copying unless you enable overwrite.
+
 It is likely that your app will require a `template` directory, or a set of input
 files for your model that get copied into every case. If you are using a template
 directory, then the intended functionality is that during `configure.py` the template
