@@ -17,6 +17,7 @@ import subprocess
 import mistlib as mist
 import pandas as pd
 
+from myna.application.material import register_mist_arguments, mist_material_path
 from myna.application.thesis.parse import (
     adjust_parameter,
     read_parameter,
@@ -90,17 +91,17 @@ class Thesis(MynaApp):
 
     def _load_material_information(self, material):
         """Resolve the configured material into a Mist material object."""
-        material_dir = os.path.join(
-            os.environ["MYNA_INSTALL_PATH"], "mist_material_data"
-        )
-        mist_path = os.path.join(material_dir, f"{material}.json")
-        return mist.core.MaterialInformation(mist_path)
+        mist_path = mist_material_path(self.args, material)
+        if mist_path is None:
+            return None
+        return mist.core.MaterialInformation(str(mist_path))
 
     def _write_case_material(self, case_dir, material):
         """Write the configured material file parameters into a Thesis case's inputs"""
         material_file = os.path.join(case_dir, "Material.txt")
         mist_mat = self._load_material_information(material)
-        mist_mat.write_3dthesis_input(material_file)
+        if mist_mat is not None:
+            mist_mat.write_3dthesis_input(material_file)
         return mist_mat
 
     def _configure_beam_file(
@@ -169,7 +170,7 @@ class Thesis(MynaApp):
             initial_temperature=initial_temperature,
         )
         laser_absorption = None
-        if include_beam_efficiency:
+        if include_beam_efficiency and mist_mat is not None:
             laser_absorption = mist_mat.get_property("laser_absorption", None, None)
         self._configure_beam_file(
             beam_file,
@@ -398,6 +399,7 @@ class Thesis(MynaApp):
         return match.group("version")
 
     def parse_configure_arguments(self):
+        register_mist_arguments(self)
         if self.supports_part_layer_initial_temperature:
             self.parse_part_layer_initial_temperature_arguments()
         self._parse_thesis_stage_arguments()

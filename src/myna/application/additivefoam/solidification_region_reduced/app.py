@@ -18,6 +18,7 @@ import yaml
 from myna.application import openfoam
 from myna.application.additivefoam import AdditiveFOAM
 from myna.application.additivefoam.path import convert_peregrine_scanpath
+from myna.application.material import register_mist_arguments
 from myna.core.utils import working_directory, nested_get
 
 
@@ -34,6 +35,7 @@ class AdditiveFOAMRegionReduced(AdditiveFOAM):
     def parse_configure_arguments(self):
         """Check for arguments relevant to the configure step and update app settings"""
         # Parse app-specific arguments
+        register_mist_arguments(self)
         self.register_argument(
             "--exaca-mesh",
             default=2.5e-6,

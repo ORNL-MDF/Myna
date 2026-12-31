@@ -211,6 +211,13 @@ functions into three stages. If the model is not Python-based, these stages can 
 wrap other commands as needed. All steps are optional and if one of these modules is
 not present, it will be ignored.
 
+During `configure`, Mist-backed 3DThesis, AdditiveFOAM and Adamantine wrappers
+use the bundled material selected by the build metadata. Set `mist-file` to
+an absolute path or a JSON path relative to the workflow input file to supply
+custom data. Alternatively, set `skip-mist: true` to keep the template's
+material properties and laser absorption. Case-specific settings such as
+preheat and beam power still apply. The two options are mutually exclusive.
+
 Many of the already implemented apps use the `argparse` library to parse
 user-specified inputs. In the input file, `configure`, `execute`, and
 `postprocess` allow users to pass options to each stage for the app. Any parameters
