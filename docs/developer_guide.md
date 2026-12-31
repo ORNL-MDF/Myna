@@ -230,6 +230,11 @@ single dash-prefixed flag (such as `--oversubscribe`) is not mistaken for
 another Myna option. The MPI launcher accepts optional surrounding quotes
 and splits the flag string on whitespace.
 
+Use `MynaApp.start_subprocess` or `start_subprocess_with_mpi_args` to follow
+the stage's Docker configuration. Pass `use_docker=False` to run a command on
+the host with the configured environment script, if any. The next call still
+uses the stage defaults. Pass only options supported by the selected launcher.
+
 Applications that derive from `MynaApp` should read workflow state from app attributes
 such as `self.input_file`, `self.step_name`, `self.last_step_name`, and
 `self.step_index`. Avoid reading `MYNA_*` environment variables directly in new app
