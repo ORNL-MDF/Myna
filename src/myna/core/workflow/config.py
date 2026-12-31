@@ -13,6 +13,7 @@ import copy
 from myna.core.workflow.load_input import load_input, write_input
 from myna.core.utils import nested_set, nested_get
 from myna.core import components
+from myna.core import paths as core_paths
 from myna.core import metadata
 from myna import database
 from importlib.metadata import version
@@ -618,9 +619,7 @@ def config(input_file, output_file=None, show_avail=False, overwrite=False):
 
             # Add information about the git repository (if present)
             try:
-                repo_path = os.path.abspath(
-                    os.path.join(os.environ["MYNA_INSTALL_PATH"], "..", "..")
-                )
+                repo_path = os.path.abspath(core_paths.get_install_path().parents[1])
                 repo = Repo(repo_path)
                 nested_set(
                     data_dict_case, ["myna", "git", "commit"], repo.head.commit.hexsha

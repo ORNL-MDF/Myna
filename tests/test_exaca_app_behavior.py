@@ -21,6 +21,7 @@ from myna.application.exaca.microstructure_region_slice import (
 )
 import myna.application.exaca.microstructure_region_slice.app as slice_app_module
 import myna.core.context as context_module
+from myna.core import paths as core_paths
 
 
 def _write_settings(tmp_path, step_output_paths, last_step_output_paths):
@@ -90,7 +91,7 @@ def _create_material_root(monkeypatch, tmp_path):
     material_file = app_root / "exaca" / "materials" / "SS316.json"
     material_file.parent.mkdir(parents=True)
     material_file.write_text("{}", encoding="utf-8")
-    monkeypatch.setenv("MYNA_APP_PATH", str(app_root))
+    monkeypatch.setattr(core_paths, "get_app_path", lambda: Path(str(app_root)))
     return material_file
 
 

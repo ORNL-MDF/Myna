@@ -7,6 +7,7 @@
 # License: 3-clause BSD, see https://opensource.org/licenses/BSD-3-Clause.
 #
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
@@ -37,6 +38,7 @@ from myna.application.thesis.temperature_surface_part import (
 import myna.application.thesis.melt_pool_geometry_part.app as melt_pool_app_module
 import myna.application.thesis.thesis as thesis_module
 import myna.core.context as context_module
+from myna.core import paths as core_paths
 
 
 def _build_thesis_step(step_name, class_name=None):
@@ -375,7 +377,9 @@ def test_temperature_and_solidification_part_setup_share_case_configuration(
 ):
     monkeypatch.setattr(context_module, "_LEGACY_ENV_FALLBACK_WARNED", False)
     _configure_workflow_env(monkeypatch, tmp_path, "temperature_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -458,7 +462,9 @@ def test_temperature_part_configure_uses_latest_prior_temperature_surface_t0(
             "temperature_part": [],
         },
     )
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     template_dir = tmp_path / "template"
@@ -501,7 +507,9 @@ def test_solidification_part_configure_uses_manual_initial_temperature_without_m
             "solidification_part": [],
         },
     )
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     template_dir = tmp_path / "template"
@@ -549,7 +557,9 @@ def test_temperature_part_configure_uses_preheat_when_auto_initial_temperature_d
             "temperature_part": [],
         },
     )
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     template_dir = tmp_path / "template"
@@ -576,7 +586,9 @@ def test_temperature_part_configure_falls_back_to_preheat_without_prior_or_csv_m
     monkeypatch, tmp_path
 ):
     _configure_workflow_env(monkeypatch, tmp_path, "temperature_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -605,7 +617,9 @@ def test_temperature_part_configure_rejects_malformed_initial_temperature_file(
     monkeypatch, tmp_path
 ):
     _configure_workflow_env(monkeypatch, tmp_path, "temperature_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -635,7 +649,9 @@ def test_solidification_build_region_configure_creates_ordered_paths_and_beams(
 ):
     monkeypatch.setattr(context_module, "_LEGACY_ENV_FALLBACK_WARNED", False)
     _configure_workflow_env(monkeypatch, tmp_path, "solidification_build_region")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile_a = tmp_path / "scan_a.txt"
@@ -674,7 +690,9 @@ def test_solidification_build_region_configure_creates_ordered_paths_and_beams(
 def test_melt_pool_geometry_configure_creates_segment_cases(monkeypatch, tmp_path):
     monkeypatch.setattr(context_module, "_LEGACY_ENV_FALLBACK_WARNED", False)
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -760,7 +778,9 @@ def test_melt_pool_geometry_configure_skips_segments_without_snapshot_times(
 ):
     monkeypatch.setattr(context_module, "_LEGACY_ENV_FALLBACK_WARNED", False)
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -814,7 +834,9 @@ def test_melt_pool_geometry_segments_inherit_resolved_initial_temperature(
     monkeypatch, tmp_path
 ):
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -876,7 +898,9 @@ def test_melt_pool_geometry_segments_inherit_resolved_initial_temperature(
 
 def test_melt_pool_geometry_configure_uses_optional_z_resolution(monkeypatch, tmp_path):
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -909,7 +933,9 @@ def test_melt_pool_geometry_configure_uses_optional_z_resolution(monkeypatch, tm
 
 def test_melt_pool_geometry_configure_supports_xy_grid_sampling(monkeypatch, tmp_path):
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -982,7 +1008,9 @@ def test_melt_pool_geometry_configure_xy_grid_with_interpolated_mp_stats(
     monkeypatch, tmp_path
 ):
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -1032,7 +1060,9 @@ def test_melt_pool_geometry_configure_preserves_mode_file_preamble(
     monkeypatch, tmp_path
 ):
     _configure_workflow_env(monkeypatch, tmp_path, "melt_pool_geometry_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -1225,7 +1255,9 @@ def test_melt_pool_geometry_segment_sampling_mode_ignores_comment_preamble(tmp_p
 def test_depth_map_configure_uses_standard_part_case(monkeypatch, tmp_path):
     monkeypatch.setattr(context_module, "_LEGACY_ENV_FALLBACK_WARNED", False)
     _configure_workflow_env(monkeypatch, tmp_path, "depth_map_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"
@@ -1256,7 +1288,9 @@ def test_depth_map_configure_uses_standard_part_case(monkeypatch, tmp_path):
 
 def test_depth_map_configure_uses_optional_z_resolution(monkeypatch, tmp_path):
     _configure_workflow_env(monkeypatch, tmp_path, "depth_map_part")
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path / "install"))
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path(str(tmp_path / "install"))
+    )
     _patch_material_information(monkeypatch)
 
     scanfile = tmp_path / "scan.txt"

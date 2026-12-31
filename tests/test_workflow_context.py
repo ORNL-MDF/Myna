@@ -12,12 +12,14 @@ import os
 import sys
 import types
 import warnings
+from pathlib import Path
 
 import pytest
 from myna.core.app.base import MynaApp
 from myna.core.components.component import Component
 import myna.core.components
 import myna.core.context as context_module
+from myna.core import paths as core_paths
 from myna.core.context import (
     WorkflowContext,
     current_workflow_context,
@@ -257,8 +259,12 @@ def test_component_runs_stage_with_context_without_env(monkeypatch, tmp_path):
     module_name = "myna.application.fakeapp.fakeclass.configure"
     captured = {}
     original_import_module = importlib.import_module
-    monkeypatch.setenv("MYNA_INSTALL_PATH", "/tmp/myna-install")
-    monkeypatch.setenv("MYNA_APP_PATH", "/tmp/myna-install/application")
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path("/tmp/myna-install")
+    )
+    monkeypatch.setattr(
+        core_paths, "get_app_path", lambda: Path("/tmp/myna-install/application")
+    )
 
     def configure():
         context = current_workflow_context()
@@ -286,8 +292,9 @@ def test_component_runs_stage_with_context_without_env(monkeypatch, tmp_path):
     monkeypatch.setattr(
         os.path,
         "exists",
-        lambda path: path
-        == "/tmp/myna-install/application/fakeapp/fakeclass/configure.py",
+        lambda path: (
+            path == "/tmp/myna-install/application/fakeapp/fakeclass/configure.py"
+        ),
     )
     monkeypatch.setattr(importlib, "import_module", fake_import_module)
 
@@ -457,8 +464,12 @@ myna: {}
 
 def test_component_restores_cwd_after_stage_failure(monkeypatch, tmp_path):
     _clear_workflow_env(monkeypatch)
-    monkeypatch.setenv("MYNA_INSTALL_PATH", "/tmp/myna-install")
-    monkeypatch.setenv("MYNA_APP_PATH", "/tmp/myna-install/application")
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path("/tmp/myna-install")
+    )
+    monkeypatch.setattr(
+        core_paths, "get_app_path", lambda: Path("/tmp/myna-install/application")
+    )
     input_file = tmp_path / "input.yaml"
     input_file.write_text(
         "steps: []\ndata:\n  build:\n    name: build\n", encoding="utf-8"
@@ -485,8 +496,9 @@ def test_component_restores_cwd_after_stage_failure(monkeypatch, tmp_path):
     monkeypatch.setattr(
         os.path,
         "exists",
-        lambda path: path
-        == "/tmp/myna-install/application/fakeapp/fakeclass/execute.py",
+        lambda path: (
+            path == "/tmp/myna-install/application/fakeapp/fakeclass/execute.py"
+        ),
     )
     monkeypatch.setattr(importlib, "import_module", fake_import_module)
 
@@ -515,7 +527,7 @@ def test_component_restores_cwd_after_stage_failure(monkeypatch, tmp_path):
 
 def test_component_stage_missing_skips_without_import(monkeypatch):
     _clear_workflow_env(monkeypatch)
-    monkeypatch.setenv("MYNA_APP_PATH", "/tmp/myna-apps")
+    monkeypatch.setattr(core_paths, "get_app_path", lambda: Path("/tmp/myna-apps"))
     import_called = False
 
     def fake_import_module(name):
@@ -536,8 +548,12 @@ def test_component_stage_missing_skips_without_import(monkeypatch):
 
 def test_component_stage_import_error_is_not_treated_as_missing(monkeypatch):
     _clear_workflow_env(monkeypatch)
-    monkeypatch.setenv("MYNA_INSTALL_PATH", "/tmp/myna-install")
-    monkeypatch.setenv("MYNA_APP_PATH", "/tmp/myna-install/application")
+    monkeypatch.setattr(
+        core_paths, "get_install_path", lambda: Path("/tmp/myna-install")
+    )
+    monkeypatch.setattr(
+        core_paths, "get_app_path", lambda: Path("/tmp/myna-install/application")
+    )
     module_name = "myna.application.fakeapp.fakeclass.configure"
 
     def fake_import_module(name):
@@ -548,8 +564,9 @@ def test_component_stage_import_error_is_not_treated_as_missing(monkeypatch):
     monkeypatch.setattr(
         os.path,
         "exists",
-        lambda path: path
-        == "/tmp/myna-install/application/fakeapp/fakeclass/configure.py",
+        lambda path: (
+            path == "/tmp/myna-install/application/fakeapp/fakeclass/configure.py"
+        ),
     )
     monkeypatch.setattr(importlib, "import_module", fake_import_module)
 
@@ -596,8 +613,12 @@ def test_component_runs_external_stage_via_subprocess(monkeypatch, tmp_path):
         ),
         encoding="utf-8",
     )
-    monkeypatch.setenv("MYNA_APP_PATH", os.fspath(app_root))
-    monkeypatch.setenv("MYNA_INSTALL_PATH", os.fspath(tmp_path / "install-root"))
+    monkeypatch.setattr(core_paths, "get_app_path", lambda: Path(os.fspath(app_root)))
+    monkeypatch.setattr(
+        core_paths,
+        "get_install_path",
+        lambda: Path(os.fspath(tmp_path / "install-root")),
+    )
 
     def fail_import(name):
         raise AssertionError(f"unexpected import: {name}")

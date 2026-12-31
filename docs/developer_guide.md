@@ -191,6 +191,14 @@ datatype before using adapter-specific functionality. Avoid relying on wildcard
 imports when optional backends are not installed, since wildcard imports resolve
 all names listed in `__all__`.
 
+To locate bundled resources (templates, material data, and so on), use
+`myna.core.paths.get_install_path()` or `get_app_path()` rather than reading
+`MYNA_INSTALL_PATH` or `MYNA_APP_PATH` from `os.environ`. Those variables are still
+exported for user-supplied commands, but they are not intended to be read by Myna code.
+In tests, substitute an install location with
+`monkeypatch.setattr(core_paths, "get_install_path", lambda: tmp_path)` after
+`from myna.core import paths as core_paths`.
+
 Once a new component is implemented, you will have to implement a corresponding
 application (app) to use with `myna run`. Applications consist of up to three stage
 modules:

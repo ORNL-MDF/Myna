@@ -13,6 +13,7 @@ import subprocess
 import datetime
 import yaml
 import shutil
+from myna.core import paths as core_paths
 from myna.core.utils import working_directory
 from .load_input import write_input
 
@@ -20,7 +21,7 @@ from .load_input import write_input
 def launch_from_peregrine(parser):
     # Set working directory to the peregrine_launcher interface
     peregrine_launcher_path = os.path.join(
-        os.environ["MYNA_INSTALL_PATH"], "cli", "peregrine_launcher"
+        core_paths.get_install_path(), "cli", "peregrine_launcher"
     )
 
     parser.add_argument(

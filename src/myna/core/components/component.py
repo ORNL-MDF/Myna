@@ -18,6 +18,7 @@ from contextlib import contextmanager
 from typing import Literal
 import myna
 import myna.database
+from myna.core import paths as core_paths
 from myna.core.context import get_workflow_input_file, workflow_context, workflow_env
 from myna.core.workflow import load_input
 from myna.core.utils import nested_get, get_quoted_str
@@ -99,7 +100,7 @@ class Component:
             ]
         )
         script_name = os.path.join(
-            os.environ["MYNA_APP_PATH"],
+            core_paths.get_app_path(),
             self.component_application,
             self.component_class,
             f"{operation}.py",
@@ -165,7 +166,7 @@ class Component:
 
     def _should_run_stage_in_process(self, script_name):
         installed_script = os.path.join(
-            os.environ["MYNA_INSTALL_PATH"],
+            core_paths.get_install_path(),
             "application",
             self.component_application,
             self.component_class,
@@ -214,8 +215,8 @@ class Component:
         for entry in raw_cmd:
             cmd = entry.replace("{name}", self.name)
             cmd = cmd.replace("{build}", self.data["build"]["name"])
-            cmd = cmd.replace("$MYNA_APP_PATH", os.environ["MYNA_APP_PATH"])
-            cmd = cmd.replace("$MYNA_INSTALL_PATH", os.environ["MYNA_INSTALL_PATH"])
+            cmd = cmd.replace("$MYNA_APP_PATH", str(core_paths.get_app_path()))
+            cmd = cmd.replace("$MYNA_INSTALL_PATH", str(core_paths.get_install_path()))
             formatted_cmd.append(cmd)
 
         if (self.executable is not None) and ("--exec" not in raw_cmd):

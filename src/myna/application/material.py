@@ -8,9 +8,9 @@
 #
 """Shared options for application wrappers that load Mist material data."""
 
-import os
 from pathlib import Path
 
+from myna.core import paths as core_paths
 from myna.core.context import get_workflow_input_file
 
 
@@ -39,11 +39,7 @@ def mist_material_path(args, material):
     if skip:
         return None
     if custom is None:
-        return (
-            Path(os.environ["MYNA_INSTALL_PATH"])
-            / "mist_material_data"
-            / f"{material}.json"
-        )
+        return core_paths.get_install_path() / "mist_material_data" / f"{material}.json"
 
     # Component argument construction quotes values containing spaces.
     if len(custom) >= 2 and custom[0] == custom[-1] and custom[0] in ("'", '"'):

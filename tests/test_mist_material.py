@@ -19,12 +19,13 @@ from myna.application.adamantine.temperature_part_pvd.app import (
 from myna.application.additivefoam.additivefoam import AdditiveFOAM
 from myna.application.material import mist_material_path, register_mist_arguments
 from myna.application.thesis.thesis import Thesis
+from myna.core import paths as core_paths
 from myna.core.app.base import MynaApp
 from myna.core.context import workflow_context
 
 
 def test_material_path_defaults_to_packaged_material(monkeypatch, tmp_path):
-    monkeypatch.setenv("MYNA_INSTALL_PATH", str(tmp_path))
+    monkeypatch.setattr(core_paths, "get_install_path", lambda: tmp_path)
     assert mist_material_path(SimpleNamespace(), "SS316") == (
         tmp_path / "mist_material_data" / "SS316.json"
     )
