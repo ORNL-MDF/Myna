@@ -136,7 +136,7 @@ def test_component_validates_each_stage_requirement_in_its_stage_environment(
     component.data = {"build": {"name": "build"}}
     component.configure_dict = {}
     component.execute_dict = {
-        "adamantine-bin": "/container/bin/adamantine",
+        "exec": "/container/bin/adamantine",
         "docker-image": "rombur/adamantine:1.0",
     }
 
@@ -158,7 +158,7 @@ def test_component_validation_continues_after_stage_parser_system_exit(monkeypat
     component.name = "adamantine"
     component.data = {"build": {"name": "build"}}
     component.configure_dict = {}
-    component.execute_dict = {"adamantine-bin": "adamantine"}
+    component.execute_dict = {"exec": "adamantine"}
 
     validated = []
 
@@ -172,3 +172,13 @@ def test_component_validation_continues_after_stage_parser_system_exit(monkeypat
 
     assert validated == [["adamantine"]]
     assert sys.argv == ["myna", "--skip"]
+
+
+def test_stage_exec_option_is_not_deprecated(recwarn):
+    component = components.return_step_class("temperature_part_pvd")
+    component.name = "adamantine"
+    component.execute_dict = {"exec": "/opt/adamantine"}
+    component.workspace = None
+
+    assert component.get_step_args_list("execute") == ["--exec", "/opt/adamantine"]
+    assert not [w for w in recwarn if issubclass(w.category, DeprecationWarning)]

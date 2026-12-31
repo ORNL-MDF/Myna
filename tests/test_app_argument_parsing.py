@@ -98,24 +98,26 @@ def test_validate_executable_checks_all_executables(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    ("app_cls", "argument", "attribute"),
-    [
-        (AdditiveFOAM, "--additivefoam-bin", "additivefoam_bin"),
-        (AdamantineApp, "--adamantine-bin", "adamantine_bin"),
-        (DeerApp, "--deer-bin", "deer_bin"),
-        (ExaCA, "--exaca-bin", "exaca_bin"),
-        (Thesis, "--thesis-bin", "thesis_bin"),
-    ],
+    "app_cls",
+    [AdditiveFOAM, AdamantineApp, DeerApp, ExaCA, Thesis],
 )
-def test_apps_accept_named_executable_arguments(
-    monkeypatch, app_cls, argument, attribute
-):
-    monkeypatch.setattr(sys, "argv", ["test", argument, "/custom/application-bin"])
+def test_apps_accept_exec_argument(monkeypatch, app_cls):
+    monkeypatch.setattr(sys, "argv", ["test", "--exec", "/custom/application-bin"])
     app = app_cls()
     if app_cls in (DeerApp, ExaCA, Thesis):
         app.parse_execute_arguments()
 
-    assert getattr(app, attribute) == "/custom/application-bin"
+    assert app.args.exec == "/custom/application-bin"
+    assert app.get_required_executables("execute") == ["/custom/application-bin"]
+    assert app.get_required_executables("configure") == []
+
+
+def test_base_app_does_not_register_exec(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["test"])
+    app = MynaApp()
+
+    assert not hasattr(app.args, "exec")
+    assert _count_option_actions(app.parser, "--exec") == 0
 
 
 def test_register_argument_rejects_conflicting_option_redefinitions(monkeypatch):
@@ -607,7 +609,7 @@ def test_thesis_stage_parsers_set_default_executable(monkeypatch, stage_call):
 
     getattr(app, stage_call)()
 
-    assert app.thesis_bin == "3DThesis"
+    assert app.args.exec == "3DThesis"
 
 
 @pytest.mark.parametrize(
@@ -716,7 +718,7 @@ def test_temperature_surface_part_stage_parsers_set_default_executable(
 
     getattr(app, stage_call)()
 
-    assert app.thesis_bin == "3DThesis"
+    assert app.args.exec == "3DThesis"
 
 
 @pytest.mark.parametrize(
@@ -761,7 +763,7 @@ def test_exaca_stage_parsers_set_default_executable(monkeypatch, stage_call):
     getattr(app, stage_call)()
 
     if "execute" in stage_call:
-        assert app.exaca_bin == "ExaCA"
+        assert app.args.exec == "ExaCA"
 
 
 def test_exaca_get_executable_version_reads_banner_before_missing_input_error(
@@ -776,7 +778,10 @@ def test_exaca_get_executable_version_reads_banner_before_missing_input_error(
     )
     monkeypatch.setattr(sys, "argv", ["test", "--exec", str(executable)])
 
-    assert ExaCA().get_executable_version() == "2.1.0-dev"
+    app = ExaCA()
+    app.parse_execute_arguments()
+
+    assert app.get_executable_version() == "2.1.0-dev"
 
 
 def test_thesis_get_executable_version_falls_back_to_embedded_binary_strings(
@@ -794,7 +799,10 @@ def test_thesis_get_executable_version_falls_back_to_embedded_binary_strings(
     )
     monkeypatch.setattr(sys, "argv", ["test", "--exec", str(executable)])
 
-    assert Thesis().get_executable_version() == "4.1.0"
+    app = Thesis()
+    app.parse_execute_arguments()
+
+    assert app.get_executable_version() == "4.1.0"
 
 
 def test_thesis_get_executable_version_reports_missing_embedded_version(
@@ -811,7 +819,9 @@ def test_thesis_get_executable_version_reports_missing_embedded_version(
         RuntimeError,
         match="Banner detection failed and no embedded version string was found",
     ):
-        Thesis().get_executable_version()
+        app = Thesis()
+        app.parse_execute_arguments()
+        app.get_executable_version()
 
 
 def test_thesis_get_executable_version_reads_embedded_strings_in_docker(
@@ -829,6 +839,7 @@ def test_thesis_get_executable_version_reads_embedded_strings_in_docker(
         ],
     )
     app = Thesis()
+    app.parse_execute_arguments()
     calls = []
 
     def fake_run(cmd_args, timeout=30):

@@ -343,7 +343,7 @@ class AdamantineTemperatureApp(AdamantineApp):
             # Assemble command and kwargs for launching process
             container_case_path = "/home/myna"
             cmd_args = [
-                self.adamantine_bin,
+                self.args.exec,
                 "-i",
                 self.case_files["input"],
                 ">",

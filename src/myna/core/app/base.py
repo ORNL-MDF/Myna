@@ -98,13 +98,6 @@ class MynaApp:
             + " default = False",
         )
         self.register_argument(
-            "--exec",
-            default=None,
-            type=str,
-            help="(str, deprecated; removed in Myna 1.3) path to an application "
-            "executable; use the application-specific executable option instead",
-        )
-        self.register_argument(
             "--validate-executable",
             dest="validate_executable",
             default=False,
@@ -257,13 +250,6 @@ class MynaApp:
         """Parse known command line arguments to update self.args and apply
         any corrections"""
         self.args, _ = self.parser.parse_known_args()
-        if self.args.exec is not None:
-            warnings.warn(
-                "The --exec option is deprecated and will be removed in Myna 1.3; "
-                "use the application-specific executable option instead.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
         self._set_procs()
         self._mpiargs_to_current()
         if self.args.skip:
@@ -434,7 +420,7 @@ class MynaApp:
 
     def get_executable(self, default=None):
         """Return the configured executable, falling back to ``default``."""
-        executable = self.args.exec
+        executable = getattr(self.args, "exec", None)
         if executable is None:
             executable = default
         if executable is None:

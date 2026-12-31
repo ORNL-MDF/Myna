@@ -12,7 +12,7 @@ steps:
       radiation-temperature-infty: 300
       courant: 0.1
     execute:
-      adamantine-bin: /home/adamantine/bin/adamantine
+      exec: /home/adamantine/bin/adamantine
       np: 8
       docker-image: rombur/adamantine:1.0
       mpiexec: mpirun

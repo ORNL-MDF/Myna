@@ -206,10 +206,12 @@ Current intended boundaries:
   entrypoint unless a stage's Docker configuration explicitly sets `entrypoint`.
 - Executable requirements are declared by application wrappers and validated at the
   beginning of `myna config` or by the side-effect-free `myna validate` command.
-  Applications define named executable arguments (for example `exaca-bin` and
-  `thesis-bin`); the legacy step-level `executable`, stage-level `exec`, and generic
-  `--exec` inputs are deprecated compatibility paths, emit deprecation warnings, and
-  are scheduled for removal in Myna 1.3.
+  Each application that runs a single external binary registers an app-level `exec`
+  stage option with its default executable name (for example `ExaCA` or `3DThesis`);
+  `MynaApp` itself does not register `exec`. Applications with several binaries, such
+  as Cubit, derive them from their own options. The legacy step-level `executable`
+  key is a deprecated compatibility path, emits a deprecation warning, and is
+  scheduled for removal in Myna 1.3.
 - App-level executable version gates should compare the numeric semver core of discovered
   version strings; packaging suffixes such as `-dev` may be preserved for display but are
   intentionally ignored for minimum-version decisions through shared version utilities.

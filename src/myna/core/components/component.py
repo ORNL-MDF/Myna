@@ -307,8 +307,7 @@ class Component:
             if "executable" in step_settings:
                 warnings.warn(
                     f"Step {self.name} executable is deprecated and will be removed "
-                    "in Myna 1.3; configure the "
-                    "application-specific executable argument in the relevant "
+                    "in Myna 1.3; set the `exec` option in the step's `execute` "
                     "stage instead.",
                     DeprecationWarning,
                     stacklevel=2,
@@ -643,46 +642,31 @@ class Component:
         arg_dict = getattr(self, f"{operation}_dict")
         arglist = []
 
-        # Function to identify obsolete input dictionary keys:
-        def check_obsolete_args(dict_key, value, operation):
-            obsolete_keys = ["exec"]
-            if dict_key in obsolete_keys:
-                warning_msg = (
-                    f' Step {self.name} {operation} argument "{dict_key}" is '
-                    "deprecated and will be removed in Myna 1.3; use the "
-                    "application-specific executable argument "
-                    "instead."
-                )
-                warnings.warn(warning_msg, DeprecationWarning, stacklevel=2)
-                return False
-            return False
-
         def _get_arglist(key, value, operation) -> list:
             """Parse the value to the expected flag format"""
-            if not check_obsolete_args(key, value, operation):
-                # Check for boolean flag
-                if isinstance(value, bool):
-                    # Assume that default flag behavior is False
-                    if value:
-                        return [f"--{key}"]
+            # Check for boolean flag
+            if isinstance(value, bool):
+                # Assume that default flag behavior is False
+                if value:
+                    return [f"--{key}"]
 
-                # Handle string value
-                elif isinstance(value, (str, float, int)):
-                    # MPI flags may themselves begin with a dash. Keep their
-                    # value attached so argparse cannot mistake it for an option.
-                    if key == "mpiflags" and isinstance(value, str):
-                        return [f"--{key}={value}"]
-                    if " " in str(value):
-                        return ["--" + str(key), get_quoted_str(value)]
-                    else:
-                        return ["--" + str(key), str(value)]
+            # Handle string value
+            elif isinstance(value, (str, float, int)):
+                # MPI flags may themselves begin with a dash. Keep their
+                # value attached so argparse cannot mistake it for an option.
+                if key == "mpiflags" and isinstance(value, str):
+                    return [f"--{key}={value}"]
+                if " " in str(value):
+                    return ["--" + str(key), get_quoted_str(value)]
+                else:
+                    return ["--" + str(key), str(value)]
 
-                # Handle list value
-                elif isinstance(value, list):
-                    return ["--" + str(key), *[str(x) for x in value]]
+            # Handle list value
+            elif isinstance(value, list):
+                return ["--" + str(key), *[str(x) for x in value]]
 
-                # If unhandled, return empty
-                return []
+            # If unhandled, return empty
+            return []
 
         # Get values from the workspace, ignoring any that are in the input file
         if self.workspace is not None:

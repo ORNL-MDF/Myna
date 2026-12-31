@@ -19,7 +19,7 @@ exaca:
       mu: 5
       std: 0.5
     execute:
-      exaca-bin: ExaCA
+      exec: ExaCA
   microstructure_region_slice:
     configure:
       cell-size: 2.5
@@ -28,7 +28,7 @@ exaca:
       mu: 5
       std: 0.5
     execute:
-      exaca-bin: ExaCA
+      exec: ExaCA
 thesis:
   melt_pool_geometry_part:
     configure:
@@ -36,11 +36,11 @@ thesis:
       res: 20e-6
       z-res: 20e-6
     execute:
-      thesis-bin: 3DThesis
+      exec: 3DThesis
       batch: true
   solidification_part:
     configure:
       res: 25e-6
     execute:
-      thesis-bin: 3DThesis
+      exec: 3DThesis
       batch: true

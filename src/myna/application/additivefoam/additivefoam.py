@@ -29,7 +29,7 @@ class AdditiveFOAM(MynaApp):
         self.app_type = "additivefoam"
 
         self.register_argument(
-            "--additivefoam-bin",
+            "--exec",
             default="additiveFoam",
             type=str,
             help="(str) AdditiveFOAM executable",
@@ -38,18 +38,9 @@ class AdditiveFOAM(MynaApp):
         # Parse app-specific arguments
         self.parse_known_args()
 
-    @property
-    def additivefoam_bin(self):
-        """Return the configured AdditiveFOAM executable.
-
-        ``--exec`` remains a deprecated compatibility alias and is scheduled for
-        removal in Myna 1.3.
-        """
-        return self.args.exec or self.args.additivefoam_bin
-
     def get_required_executables(self, operation):
         if operation == "execute":
-            return [self.additivefoam_bin]
+            return [self.args.exec]
         return []
 
     def has_matching_template_mesh_dict(self, mesh_path, mesh_dict):
