@@ -703,7 +703,7 @@ myna: {}
 
     sync(os.fspath(input_file))
 
-    assert captured["path"] == "/tmp/fake-db"
+    assert captured["path"] == os.path.realpath("/tmp/fake-db")
     assert captured["component_application"] == "demo_app"
     assert captured["types"] == ["build", "region"]
     assert captured["files"] == [os.fspath(output_file)]
