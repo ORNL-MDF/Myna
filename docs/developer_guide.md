@@ -249,8 +249,7 @@ For `MynaApp` stage arguments, declare options in `register_configure_arguments(
 `register_execute_arguments()`, or `register_postprocess_arguments()`. The base
 `parse_*_arguments()` methods resolve registered values. Overriding those parsing
 methods as registration hooks is deprecated in Myna 1.2 and will be removed in Myna
-1.3. The shared `--exec` option is deprecated; use the application-specific executable
-option. The legacy `--mpiargs` string is deprecated; use `--mpiexec`, `--np`, and
+1.3. The legacy `--mpiargs` string is deprecated; use `--mpiexec`, `--np`, and
 `--mpiflags`. These compatibility paths and their conversion or precedence behavior
 will be removed in Myna 1.3.
 

@@ -73,14 +73,14 @@ def test_stage_loader_resolves_workspace_input_and_app_defaults(tmp_path, monkey
     component.component_application = "exaca"
     component.component_class = "microstructure_region"
     component.workspace = str(workspace)
-    component.execute_dict = {"nd": 4, "exaca-bin": "/input/ExaCA"}
+    component.execute_dict = {"nd": 4, "exec": "/input/ExaCA"}
 
     app = ExaCA()
     app.load_stage_arguments("execute", component.get_step_args_list("execute"))
 
     assert app.args.nd == 4
     assert app.args.mu == 7
-    assert app.args.exaca_bin == "/input/ExaCA"
+    assert app.args.exec == "/input/ExaCA"
     assert app.args.std == 2
 
 
