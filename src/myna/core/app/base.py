@@ -612,7 +612,9 @@ class MynaApp:
             return self.start_docker_subprocess(
                 cmd_args, literal_args=literal_args, **kwargs
             )
-        return self.start_local_subprocess(cmd_args, literal_args=literal_args, **kwargs)
+        return self.start_local_subprocess(
+            cmd_args, literal_args=literal_args, **kwargs
+        )
 
     def start_local_subprocess(
         self, cmd_args, *, literal_args=False, **kwargs
