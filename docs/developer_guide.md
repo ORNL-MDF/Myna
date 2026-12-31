@@ -264,11 +264,17 @@ that preserves user-provided settings that are outside the app's declared interf
 `MynaApp` does not register an executable option. An application that runs one external
 binary registers an app-level `exec` argument with its default executable name, for
 example `self.register_argument("--exec", default="ExaCA", type=str, ...)`, and runs
-`self.args.exec`. Override `get_required_executables(operation)` to return the
-executables needed for `"configure"`, `"execute"`, or `"postprocess"`; `myna config`
-and `myna validate` use that list to check each executable before any workflow files are
-created. Applications that need several binaries (for example Cubit) derive them from
-their own options instead of `exec`.
+`self.args.exec`. `exec` is a single string. Applications that do not register `--exec`
+ignore it if a user supplies one.
+
+Applications that need more than one binary (for example Cubit, which uses `psculpt` and
+`epu`) should not overload `exec`. Define a custom argument, such as `cubitpath`, and use
+it to set an internal variable for each binary so every executable is routed to the
+right place.
+
+Override `get_required_executables(operation)` to return the executables needed for
+`"configure"`, `"execute"`, or `"postprocess"`; `myna config` and `myna validate` use
+that list to check each executable before any workflow files are created.
 
 ## Versioning applications
 
